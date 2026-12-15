@@ -106,7 +106,7 @@ function T(x){return x}
 var P=[]; /* yayındaki uygulamada ilanlar veritabanından gelir; burada canlı sayılar gösterilmez */
 try{var _lk=JSON.parse(localStorage.getItem("hk_look")||"null");if(_lk&&(_lk.mode=="light"||_lk.mode=="dark"))document.documentElement.setAttribute("data-theme",_lk.mode)}catch(e){}
 /* --- tanıtım sayfası: uygulama açılınca, girişten önce gösterilir --- */
-function introGo(t){location.href="giris.html?t="+(t=="new"?"new":"login")}
+function introGo(t){location.href="https://hasatkoprusu.com/login?t="+(t=="new"?"new":"login")}
 function introHtml(){var lg='';
   var live=P.filter(function(p){return (+p.s||0)>0}),fr={};live.forEach(function(p){fr[p.owner||p.f]=1});var nF=Object.keys(fr).length;
   var cta='<div class="icta rv"><button class="btn" onclick="introGo(\'new\')">✨ '+"Hesap oluştur"+'</button><button class="btn o" onclick="introGo(\'login\')">🔑 '+"Oturum aç"+'</button></div>';
