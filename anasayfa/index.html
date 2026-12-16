@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Hasat Köprüsü — Anasayfa</title>
 <style>
 
@@ -130,6 +131,7 @@ body.appin header,body.appin main,body.appin nav{animation:appIn .65s cubic-bezi
 <div id="lookp" role="dialog" aria-label="Renk modları"></div>
 <div class="toast" id="toast"></div>
 <script>
+var sb=window.supabase.createClient("https://iqmiaabutcwozhewyczz.supabase.co","sb_publishable_XaXOa4So9ZffZ3FmI4INWA_p63chWC6");
 /* --- renk modları: tema, arkaplan, menü (bu cihazda saklanır) --- */
 var LK_BG=[["tarla","Tarla","#f6f3ea","#141a13"],["krem","Krem","#f6f3ea","#141a13"],["beyaz","Beyaz","#ffffff","#101210"],["yesil","Yeşil","#e6f2e0","#0e1c0f"],["mavi","Mavi","#e5eef7","#0e1720"],["toprak","Toprak","#f2e6d6","#1d150e"],["lavanta","Lavanta","#efeaf7","#16131d"],["pembe","Pembe","#f8e9ec","#1d1214"]];
 var LK_NAV=[["kart","Varsayılan","","","",""],["yesil","Yeşil","#2f7d32","#d6ead6","#ffffff","rgba(255,255,255,.18)"],["koyu","Koyu","#1f2a1d","#aab7a5","#ffffff","rgba(255,255,255,.12)"],["toprak","Toprak","#8a5a2b","#f0dcc6","#ffffff","rgba(255,255,255,.18)"],["mavi","Mavi","#1f5f8b","#d0e3f1","#ffffff","rgba(255,255,255,.18)"],["bordo","Bordo","#7a2335","#f3d3da","#ffffff","rgba(255,255,255,.16)"],["mor","Mor","#5b3f8f","#e2d8f3","#ffffff","rgba(255,255,255,.16)"]];
@@ -415,15 +417,16 @@ function myo(){return DB&&me?orders.filter(function(o){return o.buyer===me}):ord
 function adv(id){var o=orders.filter(function(x){return x.id==id})[0];if(!o)return;if(DB){DB.collection("orders").doc(String(id)).update({st:o.st+1}).catch(function(){toast("Güncellenemedi")})}else{o.st++;render()}}
 function earn(){var t=0,n=0,f=0;orders.forEach(function(o){var s=0,g=0,ok=function(x){return DB?(!!me&&x===me):true};(o.items||[]).forEach(function(i){if(ok(i.o))s+=i.p*i.q});(o.fees||[]).forEach(function(x){if(ok(x.o))g+=x.f});if(s||g){t+=s;f+=g;n++}});return[t,n,f]}
 function init(){if(typeof claude==="undefined"||!claude.use)return;claude.use("user").then(function(u){return u?u.id():null}).catch(function(){return null}).then(function(id){me=id;UID=id;return Promise.all([claude.use("db").catch(function(){return null}),claude.use("assets").catch(function(){return null})])}).then(function(r){AS=r[1];if(!r[0]){gateInit();return}DB=r[0];DB.collection("products").onSnapshot(function(s){P=s.docs.map(function(d){return d.data()});for(var k in cart)if(!P.some(function(x){return x.id==k}))delete cart[k];rs()},function(){});DB.collection("orders").onSnapshot(function(s){orders=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.id-a.id});rs()},function(){});DB.collection("reviews").onSnapshot(function(s){R=s.docs.map(function(d){return d.data()});rr()},function(){});camSub();slocSub();pfSub();fltSub();fbSub();render();gateInit()}).catch(function(){gateInit()})}
-/* --- giriş bilgisi: giris.html → anasayfa.html?rol=Çiftçi&k=kullanici_adi ---
-   Giriş ekranı ayrı dosyada (giris.html). Burada yalnızca oradan gelen rol ve kullanıcı adı okunur. */
 var AUTH=null,AUTHS=[],UID=null,GATE_ON=false,gateStarted=true;
-(function(){var q=new URLSearchParams(location.search),r=q.get("rol"),k=(q.get("k")||"").slice(0,20);ROLE=r=="Çiftçi"?"Çiftçi":"Tüketici";fm=ROLE;view=fm=="Çiftçi"?"f":"d";AUTH={uname:k||"misafir"}})();
+function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
 function gateInit(){}
-function gLogout(){location.href="/login"}
-setTimeout(function(){ROLE=fm;render()},0);
-
-setTimeout(init,0);
+function appAuthInit(){sb.auth.getSession().then(function(r){if(r.error){toast("Oturum kontrol edilemedi: "+r.error.message);location.replace("/login/");return}
+  if(!r.data.session){location.replace("/login/");return}
+  AUTH=authFromUser(r.data.session.user);ROLE=AUTH.role;fm=ROLE;view=fm=="Çiftçi"?"f":"d";render();setTimeout(init,0)
+}).catch(function(e){toast("Oturum kontrol edilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."));location.replace("/login/")})}
+function gLogout(){sb.auth.signOut().then(function(r){if(r.error){toast("Çıkış yapılamadı: "+r.error.message);return}location.replace("/login/")}).catch(function(e){toast("Çıkış yapılamadı: "+(e.message||"Supabase bağlantısını kontrol edin."))})}
+sb.auth.onAuthStateChange(function(event){if(event==="SIGNED_OUT")location.replace("/login/")});
+appAuthInit();
 setTimeout(function(){if(typeof claude==="undefined"||!claude.use)return;claude.use("desktop").then(function(d){if(!d||!d.install||d.fs)return;var box=document.getElementById("dk");var offer=function(st){if(!box)return;box.innerHTML="";var op=st==="installed"&&!!d.install.open;if(st!=="available"&&!op)return;var b=document.createElement("button");b.className="btn o";b.style.padding="6px 10px";b.style.fontSize="12px";b.textContent=op?"💻 Uygulamayı aç":"💻 Bilgisayara yükle";b.onclick=function(){(op?d.install.open():d.install.request()).then(function(){return d.install.state()}).then(offer).catch(function(){})};box.appendChild(b)};d.install.state().then(offer).catch(function(){})}).catch(function(){})},0);
 setTimeout(function(){if(typeof claude!=="undefined"&&claude.use)claude.use("sample").then(function(s){ai=s}).catch(function(){})},0);
 function eh(p){return p.img?'<img src="'+esc(p.img)+'" alt="">':pe(p)}

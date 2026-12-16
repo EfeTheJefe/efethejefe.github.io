@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Hasat Köprüsü — Giriş</title>
 <style>
 /* ===== temel görünüm (renkler, yazı, form öğeleri) ===== */
@@ -120,10 +121,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div id="gate" role="dialog" aria-modal="true" aria-label="Giriş"><div id="gscene" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><g fill="var(--star)"><circle class="gst" cx="683" cy="97" r="1.6" style="animation-delay:-2.6s"/><circle class="gst" cx="168" cy="294" r="1.2" style="animation-delay:-1.5s"/><circle class="gst" cx="138" cy="279" r="1.2" style="animation-delay:-0.1s"/><circle class="gst" cx="908" cy="234" r="1.2" style="animation-delay:-1.0s"/><circle class="gst" cx="1148" cy="237" r="1.2" style="animation-delay:-3.3s"/><circle class="gst" cx="273" cy="134" r="2.2" style="animation-delay:-2.5s"/><circle class="gst" cx="146" cy="315" r="2.2" style="animation-delay:-1.6s"/><circle class="gst" cx="472" cy="43" r="2.2" style="animation-delay:-3.4s"/><circle class="gst" cx="613" cy="234" r="1.2" style="animation-delay:-2.2s"/><circle class="gst" cx="1189" cy="177" r="2.2" style="animation-delay:-3.3s"/><circle class="gst" cx="390" cy="72" r="2.2" style="animation-delay:-2.3s"/><circle class="gst" cx="404" cy="210" r="1.2" style="animation-delay:-2.2s"/><circle class="gst" cx="148" cy="308" r="1.2" style="animation-delay:-2.5s"/><circle class="gst" cx="1036" cy="368" r="2.2" style="animation-delay:-1.7s"/><circle class="gst" cx="663" cy="258" r="2.2" style="animation-delay:-3.7s"/><circle class="gst" cx="760" cy="173" r="1.2" style="animation-delay:-3.2s"/><circle class="gst" cx="519" cy="61" r="2.2" style="animation-delay:-1.2s"/><circle class="gst" cx="1033" cy="195" r="2.2" style="animation-delay:-1.8s"/><circle class="gst" cx="1267" cy="57" r="1.2" style="animation-delay:-2.0s"/><circle class="gst" cx="357" cy="407" r="1.6" style="animation-delay:-0.6s"/><circle class="gst" cx="1021" cy="235" r="1.2" style="animation-delay:-3.8s"/><circle class="gst" cx="178" cy="411" r="2.2" style="animation-delay:-2.3s"/><circle class="gst" cx="662" cy="194" r="2.2" style="animation-delay:-1.4s"/><circle class="gst" cx="1037" cy="316" r="1.6" style="animation-delay:-0.3s"/><circle class="gst" cx="211" cy="158" r="1.6" style="animation-delay:-2.8s"/><circle class="gst" cx="153" cy="51" r="2.2" style="animation-delay:-2.8s"/><circle class="gst" cx="1345" cy="315" r="2.2" style="animation-delay:-3.3s"/><circle class="gst" cx="602" cy="386" r="1.6" style="animation-delay:-3.5s"/><circle class="gst" cx="730" cy="31" r="1.6" style="animation-delay:-1.4s"/><circle class="gst" cx="1271" cy="79" r="1.6" style="animation-delay:-0.2s"/><circle class="gst" cx="608" cy="86" r="2.2" style="animation-delay:-1.0s"/><circle class="gst" cx="820" cy="274" r="1.2" style="animation-delay:-0.7s"/><circle class="gst" cx="842" cy="301" r="1.6" style="animation-delay:-3.5s"/><circle class="gst" cx="901" cy="301" r="1.6" style="animation-delay:-2.8s"/><circle class="gst" cx="754" cy="369" r="1.6" style="animation-delay:-3.8s"/><circle class="gst" cx="329" cy="62" r="1.2" style="animation-delay:-0.6s"/><circle class="gst" cx="1368" cy="139" r="1.2" style="animation-delay:-1.9s"/><circle class="gst" cx="1226" cy="113" r="1.6" style="animation-delay:-1.1s"/><circle class="gst" cx="318" cy="234" r="2.2" style="animation-delay:-1.5s"/><circle class="gst" cx="1179" cy="183" r="1.2" style="animation-delay:-2.8s"/></g><g class="gsun"><circle cx="1180" cy="170" r="110" fill="var(--sun)" opacity=".18"/><circle cx="1180" cy="170" r="70" fill="var(--sun)" opacity=".35"/><circle cx="1180" cy="170" r="46" fill="var(--sun)"/></g><g fill="var(--cloud)" opacity=".85"><g class="gcl c1"><ellipse cx="0" cy="150" rx="70" ry="24"/><ellipse cx="45" cy="135" rx="45" ry="28"/><ellipse cx="-40" cy="142" rx="38" ry="20"/></g><g class="gcl c2"><ellipse cx="0" cy="260" rx="90" ry="26"/><ellipse cx="55" cy="243" rx="52" ry="30"/></g><g class="gcl c3"><ellipse cx="0" cy="90" rx="60" ry="18"/><ellipse cx="30" cy="80" rx="34" ry="20"/></g></g><g class="gbird"><path class="gwing" d="M0 200 q10 -10 20 0 q10 -10 20 0" stroke="#3b4a3a" stroke-width="2.5" fill="none"/></g><g class="gbird b2"><path class="gwing" d="M0 300 q8 -8 16 0 q8 -8 16 0" stroke="#3b4a3a" stroke-width="2" fill="none"/></g><path class="ghill" d="M-60 640 C200 560 380 600 620 590 C860 580 1060 520 1500 600 L1500 900 L-60 900Z" fill="var(--h1)"/><path class="ghill b" d="M-60 720 C240 650 480 700 760 680 C1020 660 1220 640 1500 700 L1500 900 L-60 900Z" fill="var(--h2)"/><path class="ghill c" d="M-60 800 C260 750 560 790 860 770 C1120 755 1300 760 1500 790 L1500 900 L-60 900Z" fill="var(--h3)"/><g stroke="var(--h2)" stroke-width="3" opacity=".55" fill="none"><path d="M120 900 Q420 820 720 800"/><path d="M360 900 Q600 830 820 808"/><path d="M620 900 Q760 840 900 812"/><path d="M900 900 Q960 840 1000 812"/><path d="M1180 900 Q1120 840 1080 812"/></g><g class="gwh" style="animation-delay:-0.0s"><path d="M40 900 Q46 840 43 780" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="43" cy="766" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.4s"><path d="M95 900 Q101 825 98 750" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="98" cy="736" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.7s"><path d="M150 900 Q156 845 153 790" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="153" cy="776" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.1s"><path d="M205 900 Q211 830 208 760" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="208" cy="746" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.5s"><path d="M260 900 Q266 838 263 775" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="263" cy="761" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.9s"><path d="M1180 900 Q1186 833 1183 765" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1183" cy="751" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-2.2s"><path d="M1235 900 Q1241 843 1238 785" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1238" cy="771" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-2.6s"><path d="M1290 900 Q1296 825 1293 750" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1293" cy="736" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.2s"><path d="M1345 900 Q1351 840 1348 780" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1348" cy="766" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.5s"><path d="M1400 900 Q1406 830 1403 760" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1403" cy="746" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.9s"><path d="M1440 900 Q1446 845 1443 790" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1443" cy="776" rx="7" ry="20" fill="var(--wh)"/></g></svg></div><div id="gbox"><div class="gc intro"><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:6px">Yükleniyor…</div></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-/* ===== Hasat Köprüsü — giriş sayfası =====
-   Bu dosya tek başına çalışır: hesaplar bu cihazda (tarayıcıda) saklanır.
-   Giriş başarılı olunca "Hoş geldiniz" ekranı gösterilir, 3 saniye sonra anasayfa.html açılır.
-   Yayındaki uygulamada (claude.ai yapıtı) aynı kod hesapları veritabanında saklar. */
+var sb=window.supabase.createClient("https://iqmiaabutcwozhewyczz.supabase.co","sb_publishable_XaXOa4So9ZffZ3FmI4INWA_p63chWC6");
+/* ===== Hasat Köprüsü — Supabase Auth giriş sayfası ===== */
 function T(t){return t}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(t){var x=document.getElementById("toast");x.textContent=T(t);x.className="toast s";setTimeout(function(){x.className="toast"},1600)}
@@ -132,31 +131,19 @@ try{var _lk=JSON.parse(localStorage.getItem("hk_look")||"null");if(_lk&&(_lk.mod
 /* giriş sayfasında uygulamanın kendisi yok: bu değişkenler giriş kodunun beklediği boş karşılıklardır */
 var DB=null,me=null,PR={},PN="",ROLE="Tüketici",fm="Tüketici",view="d",cart={};var myP={};try{myP=JSON.parse(localStorage.getItem("hk_prof")||"null")||{}}catch(e){}
 function render(){}
-/* --- giriş: rol seçimi, kullanıcı adı ve şifre ---
-   Hesap, uygulamayı açan claude.ai hesabına bağlıdır; şifre bu hesaba ait uygulama kilididir.
-   Şifre düz metin olarak saklanmaz: PBKDF2-SHA256 ile türetilmiş özeti kişiye özel alanda (data/users/<id>/auth) tutulur. */
-var AUTH=null,AUTHS=[],UID=null,GT={step:"load",role:"Tüketici",err:"",busy:false,fails:0,until:0,show:false},GATE_ON=true;
-function b64e(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
-function b64d(t){var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
-async function pwHash(pw,salt,it){var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return b64e(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:b64d(salt),iterations:it},k,256))}
+/* --- Supabase Auth state and form validation --- */
+var AUTH=null,AUTHS=[],UID=null,GT={step:"load",role:"Tüketici",err:"",busy:false,fails:0,until:0,show:false,last:"",rs:null},GATE_ON=true;
+var passwordRecovery=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
 function unOk(u){return /^[\p{L}\d_.]{3,20}$/u.test(u)}
-function unKey(u){return String(u||"").trim().toLocaleLowerCase("tr")}
-function authRef(){return DB&&UID?DB.doc("data/users/"+UID+"/auth"):null}
-/* bir claude.ai hesabında birden çok kullanıcı olabilir; her kullanıcının kendi kimliği (aid) vardır.
-   İlk kullanıcı claude.ai kimliğini kullanır (eski ilanlar ona ait kalır), sonrakiler UID~xxxx alır. */
-function authNorm(v){var base=UID||"local";if(!v)return[];var a=Array.isArray(v.users)?v.users:v.hash?[Object.assign({},v,{aid:base})]:[];return a.filter(function(x){return x&&x.hash&&x.salt&&x.uname}).map(function(x){return Object.assign({},x,{aid:String(x.aid||base)})})}
-function authLoad(){var r=authRef();if(r)return r.get().then(function(d){return authNorm(d.exists?d.data():null)});try{return Promise.resolve(authNorm(JSON.parse(localStorage.getItem("hk_auth")||"null")))}catch(e){return Promise.resolve([])}}
-function authSave(list){var v={kind:"auth",users:list},r=authRef();if(r)return r.set(v);try{localStorage.setItem("hk_auth",JSON.stringify(v))}catch(e){}return Promise.resolve()}
-function authFind(u){var k=unKey(u);return AUTHS.filter(function(x){return unKey(x.uname)===k})[0]||null}
-function authDel(){var r=authRef();if(r)return r.delete();try{localStorage.removeItem("hk_auth")}catch(e){}return Promise.resolve()}
-function sesKey(x){return (UID||"local")+"|"+x.aid+"|"+String(x.hash).slice(0,12)}
-var SES_MEM="";
-function sesFind(){var kp="";try{kp=localStorage.getItem("hk_keep")||""}catch(e){}return AUTHS.filter(function(x){var k=sesKey(x);return k===SES_MEM||k===kp})[0]||null}
-function sesSet(x,keep){var k=sesKey(x);SES_MEM=k;try{if(keep)localStorage.setItem("hk_keep",k);else localStorage.removeItem("hk_keep")}catch(e){}}
-function sesClr(){SES_MEM="";try{localStorage.removeItem("hk_keep")}catch(e){}}
+function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function pwOk(p){return p.length>=6&&/\p{L}/u.test(p)&&/\d/.test(p)}
 var gateStarted=false;
-function gateInit(){if(gateStarted)return;gateStarted=true;authLoad().catch(function(){return[]}).then(function(list){AUTHS=list||[];var k=sesFind();
-  if(k){AUTH=k;gateEnter(k.role);return}if(AUTHS[0]&&AUTHS[0].role)GT.role=AUTHS[0].role=="Çiftçi"?"Çiftçi":"Tüketici";var _t=new URLSearchParams(location.search).get("t");GT.step=_t=="new"?"new":"login";gateDraw()})}
+function gateInit(){if(gateStarted)return;gateStarted=true;if(passwordRecovery){GT.step="reset2";gateDraw();return}
+  sb.auth.getSession().then(function(r){if(r.error){GT.step="login";gateDraw();gErr("Oturum kontrol edilemedi: "+r.error.message);return}
+    if(r.data.session){AUTH=authFromUser(r.data.session.user);GT.last=AUTH.email;gateEnter(AUTH.role);return}
+    var t=new URLSearchParams(location.search).get("t");GT.step=t=="new"?"new":"login";gateDraw()
+  }).catch(function(e){GT.step="login";gateDraw();gErr("Oturum kontrol edilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."))})}
 function gateEnter(role){if(AUTH&&DB){me=AUTH.aid;myP=(PR&&PR[me])||{};PN=String(myP.name||"")}ROLE=role=="Çiftçi"?"Çiftçi":"Tüketici";fm=ROLE;view=fm=="Çiftçi"?"f":"d";GATE_ON=false;var g=document.getElementById("gate");if(g&&!g.hidden)welShow(g);render()}
 /* giriş → kart sola kayar, "Hoş geldiniz" ekranı gelir, 3 sn sonra uygulama aşağıdan kayarak açılır */
 var WEL=0;
@@ -166,7 +153,7 @@ function welShow(g){var tk=++WEL,box=document.getElementById("gbox"),c=box&&box.
     box.innerHTML='<div class="gc wel" role="status" aria-live="polite"><div class="wave">👋</div><div class="whi">'+"Hoş geldiniz,"+'</div><h1 class="wname">'+esc(nm)+'</h1><div class="sub wrole">'+(ROLE=="Çiftçi"?'🌾 '+"Çiftçi olarak oturum açtınız":'🧺 '+"Tüketici olarak oturum açtınız")+'</div><div class="wbar"><i></i></div></div>'},c?380:0);
   setTimeout(function(){welDone(tk)},(c?380:0)+3000)}
 function welDone(tk){if(tk!==WEL||GATE_ON)return;WEL++;var g=document.getElementById("gate");if(!g||g.hidden)return;g.classList.add("up");document.body.classList.add("appin");
-  setTimeout(function(){location.href="../anasayfa/?rol="+encodeURIComponent(ROLE)+"&k="+encodeURIComponent(AUTH&&AUTH.uname||"")},650)}
+  setTimeout(function(){location.href="../anasayfa/"},650)}
 function gRole(r){GT.role=r;var fw=document.getElementById("gfw");if(fw)fw.hidden=r!="Çiftçi";document.querySelectorAll("#gate .role").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-r")==r)})}
 function gPw(id){var i=document.getElementById(id);if(i)i.type=i.type=="password"?"text":"password"}
 function gErr(t){GT.err=t;var e=document.getElementById("gerr");if(e)e.textContent=t;var c=document.querySelector("#gbox .gc");if(c&&t){c.classList.remove("shake","enter","intro");void c.offsetWidth;c.classList.add("shake")}}
@@ -192,49 +179,83 @@ function gateDraw(){var gt=document.getElementById("gate");if(!gt)return;gt.hidd
   var sg=g.querySelector(".gseg");if(sg&&sg.dataset.t!=st)requestAnimationFrame(function(){requestAnimationFrame(function(){sg.dataset.t=st})});GT.prevTab=st;
   g.querySelectorAll("input").forEach(function(i){i.addEventListener("keydown",function(e){if(e.key=="Enter"){e.preventDefault();isNew?gNew():gLogin()}})});
   setTimeout(function(){var x=document.getElementById("gun");if(x&&!x.value)x.focus()},50)}
-function gTab(t){var keep=GT.keep||(GT.keep={});["gun","gnm","gfarm"].forEach(function(id){var e=document.getElementById(id);if(e)keep[id]=e.value});GT.step=t;GT.err="";gateDraw();Object.keys(keep).forEach(function(id){var e=document.getElementById(id);if(e&&keep[id])e.value=keep[id]})}
+function gateDraw(){
+  var gt=document.getElementById("gate");if(!gt)return;gt.hidden=false;gt.classList.remove("out");
+  var g=document.getElementById("gbox"),st=GT.step,isNew=st=="new",h='<div class="gc enter"><div class="lg" style="justify-content:flex-end;align-items:center;margin-bottom:6px"><a href="./" style="margin-right:auto;color:var(--pr);font-size:13px;font-weight:600;text-decoration:none">← Tanıtım</a></div><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:4px;text-align:center">Tarladan sofraya, aracısız</div>';
+  if(st=="load"){g.innerHTML=h+'<div class="sub" style="margin-top:16px">Yükleniyor…</div></div>';return}
+  var pwf=function(id,lab,ac){return '<label for="'+id+'">'+lab+'</label><div class="pw"><input id="'+id+'" type="password" autocomplete="'+ac+'" maxlength="64"><button type="button" onclick="gPw(\''+id+'\')" aria-label="Şifreyi göster">👁</button></div>'};
+  if(st=="reset2"){h+='<h2 style="margin-top:16px;font-size:18px">Yeni şifre belirle</h2>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir harf ve bir rakam.</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">Şifreyi kaydet</button></div>';g.innerHTML=h;return}
+  if(st=="forgot"){h+='<h2 style="margin-top:16px;font-size:18px">Şifremi unuttum</h2><label for="gfu">Sıfırlama bağlantısı için e-posta adresiniz</label><input id="gfu" type="email" autocomplete="email" maxlength="254"><div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset()">Sıfırlama bağlantısı gönder</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.err=\'\';gateDraw()">← Girişe dön</button></div></div>';g.innerHTML=h;return}
+  h+='<div class="seg gseg" data-t="'+st+'" role="tablist" style="margin-top:16px"><button role="tab" aria-selected="'+(!isNew)+'" class="'+(isNew?"":"on")+'" onclick="gTab(\'login\')">🔑 Oturum aç</button><button role="tab" aria-selected="'+isNew+'" class="'+(isNew?"on":"")+'" onclick="gTab(\'new\')">✨ Hesap oluştur</button></div>';
+  h+='<label>Nasıl giriş yapacaksınız?</label><div class="roles"><button type="button" class="role'+(GT.role=="Tüketici"?" on":"")+'" data-r="Tüketici" onclick="gRole(\'Tüketici\')"><b>🧺</b>Tüketici<div class="sub" style="font-size:11px;margin-top:2px">Ürün al</div></button><button type="button" class="role'+(GT.role=="Çiftçi"?" on":"")+'" data-r="Çiftçi" onclick="gRole(\'Çiftçi\')"><b>🌾</b>Çiftçi<div class="sub" style="font-size:11px;margin-top:2px">Ürün sat</div></button></div>';
+  if(isNew)h+='<label for="gfn">Ad</label><input id="gfn" autocomplete="given-name" maxlength="30" placeholder="Ayşe"><label for="gln">Soyad</label><input id="gln" autocomplete="family-name" maxlength="30" placeholder="Yılmaz"><div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">Çiftlik adı</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="Yılmaz Çiftliği"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">Müşteriler ilanlarınızda bu adı görür.</div></div>';
+  h+='<label for="gemail">E-posta</label><input id="gemail" type="email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="ornek@posta.com">';
+  if(isNew)h+='<label for="gun">Kullanıcı adı</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="örn. ayse_ciftlik"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">3–20 karakter: harf, rakam, _ ve . kullanılabilir.</div>';
+  h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
+  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir harf ve bir rakam.</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
+  h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 Oturum aç')+'</button>';
+  if(!isNew)h+='<div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'forgot\';GT.err=\'\';gateDraw()">Şifremi unuttum</button></div>';
+  h+='<div class="sub" style="font-size:11px;margin-top:14px">🔒 Şifreler Supabase Auth tarafından güvenli şekilde yönetilir.</div></div>';
+  g.innerHTML=h;
+  var keep=GT.keep||{},ids=["gemail","gun","gfn","gln","gfarm"];ids.forEach(function(id){var e=document.getElementById(id);if(e&&keep[id])e.value=keep[id]});
+  var focus=document.getElementById(isNew?"gfn":"gemail");if(!isNew&&focus&&GT.last&&!focus.value)focus.value=GT.last;
+  g.querySelectorAll("input").forEach(function(i){i.addEventListener("keydown",function(e){if(e.key=="Enter"){e.preventDefault();isNew?gNew():gLogin()}})});
+  setTimeout(function(){var e=document.getElementById(isNew?"gfn":"gemail");if(e&&!e.value)e.focus()},50)
+}
+function gTab(t){var keep=GT.keep||(GT.keep={});["gemail","gun","gfn","gln","gfarm"].forEach(function(id){var e=document.getElementById(id);if(e)keep[id]=e.value});GT.step=t;GT.err="";gateDraw()}
 function gBusy(b){GT.busy=b;var x=document.getElementById("gbtn");if(x){x.disabled=b;x.classList.toggle("ld",b)}}
-async function gNew(){if(GT.busy)return;var u=document.getElementById("gun").value.trim(),p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value,nm=document.getElementById("gnm").value.replace(/\s+/g," ").trim().slice(0,40),fa=GT.role=="Çiftçi"?document.getElementById("gfarm").value.replace(/\s+/g," ").trim().slice(0,40):"";
-  if(nm.length<2||!/\p{L}/u.test(nm)){gErr("Lütfen adınızı ve soyadınızı yazın.");return}
-  if(GT.role=="Çiftçi"&&fa.length<2){gErr("Çiftçi hesabı için çiftlik adı gerekli.");return}
-  if(!unOk(u)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca harf, rakam, _ ve . kullanın.") ;return}
-  if(p1.length<6){gErr("Şifre en az 6 karakter olmalı.");return}
+async function gNew(){
+  if(GT.busy)return;var first=document.getElementById("gfn").value.trim(),last=document.getElementById("gln").value.trim(),email=document.getElementById("gemail").value.trim(),username=document.getElementById("gun").value.trim(),p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value,fe=document.getElementById("gfarm"),farm=GT.role=="Çiftçi"&&fe?fe.value.replace(/\s+/g," ").trim().slice(0,40):"";
+  if(!first||!/\p{L}/u.test(first)||!last||!/\p{L}/u.test(last)){gErr("Lütfen adınızı ve soyadınızı girin.");return}
+  if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
+  if(!unOk(username)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca harf, rakam, _ ve . kullanın.");return}
+  if(GT.role=="Çiftçi"&&farm.length<2){gErr("Çiftçi hesabı için çiftlik adı gerekli.");return}
+  if(!pwOk(p1)){gErr("Şifre en az 6 karakter olmalı ve en az bir harf ile bir rakam içermelidir.");return}
   if(p1!==p2){gErr("Şifreler aynı değil.");return}
-  if(!(window.crypto&&crypto.subtle)){gErr("Bu tarayıcı güvenli şifre özelliğini desteklemiyor.");return}
   gBusy(true);gErr("");
-  var tk=function(){gBusy(false);gErr("Bu kullanıcı adı alınmış; başka bir ad deneyin.")};
-  try{if(authFind(u)){tk();return}
-    if(DB){var all=await DB.collection("profiles").get(),k=unKey(u);if(all.docs.some(function(d){var x=d.data();return x&&unKey(x.uname)===k})){tk();return}}
-    var base=UID||"local",aid=AUTHS.some(function(x){return x.aid===base})?base+"~"+Date.now().toString(36):base;
-    var salt=b64e(crypto.getRandomValues(new Uint8Array(16))),it=150000,hs=await pwHash(p1,salt,it);
-    var rec={uname:u,salt:salt,hash:hs,it:it,role:GT.role,aid:aid,farm:fa||"",at:Date.now()};await authSave(AUTHS.concat([rec]));AUTHS=AUTHS.concat([rec]);AUTH=rec;
-    await unameToProfile(u,nm,fa,aid);sesSet(rec,false);gBusy(false);gateEnter(GT.role)}
-  catch(e){gBusy(false);gErr("Hesap oluşturulamadı; bağlantınızı kontrol edip tekrar deneyin.")}}
-function unameToProfile(u,nm,fa,aid){var up={uname:u};if(nm)up.name=nm;if(fa)up.farm=fa;
-  if(DB&&aid){var ref=DB.collection("profiles").doc(aid);return ref.get().then(function(d){if(d.exists)return ref.update(up);return ref.set({uid:aid,name:nm||u,farm:fa||"",il:"Ankara",dist:"",phone:"",bio:"",photo:"",uname:u,ts:Date.now()})}).catch(function(){})}
-  myP=Object.assign({},myP,up,{name:nm||myP.name||u});PN=myP.name;try{localStorage.setItem("hk_prof",JSON.stringify(myP))}catch(e){}return Promise.resolve()}
-async function gLogin(){if(GT.busy)return;if(Date.now()<GT.until){gErr(("Çok fazla hatalı deneme. "+Math.ceil((GT.until-Date.now())/1000)+" saniye sonra tekrar deneyin."));return}
-  var u=document.getElementById("gun").value.trim(),pw=document.getElementById("gpw").value,keep=document.getElementById("gkeep").checked,fe=document.getElementById("gfarm"),fa=GT.role=="Çiftçi"&&fe?fe.value.replace(/\s+/g," ").trim().slice(0,40):"";
-  if(!u||!pw){gErr("Kullanıcı adı ve şifre gerekli.");return}
-  if(GT.role=="Çiftçi"&&fa.length<2){gErr("Çiftçi olarak oturum açmak için çiftlik adınızı yazın.");return}
-  if(!AUTHS.length){gErr("Henüz kayıtlı bir kullanıcı yok. Önce \"Hesap oluştur\" sekmesinden hesabınızı oluşturun.");return}gBusy(true);gErr("");
-  var rec=authFind(u);
-  var exF=rec?String((DB&&PR&&PR[rec.aid]&&PR[rec.aid].farm)||(!DB&&myP&&myP.uname&&unKey(myP.uname)===unKey(rec.uname)&&myP.farm)||rec.farm||""):"";
-  try{var hs=rec?await pwHash(pw,rec.salt,rec.it||150000):"",ok=!!rec&&hs===rec.hash&&(GT.role!="Çiftçi"||!exF||unKey(exF)===unKey(fa));gBusy(false);
-    if(!ok){GT.fails++;if(GT.fails>=5){GT.until=Date.now()+30000;GT.fails=0}gErr(GT.role=="Çiftçi"?"Kullanıcı adı, çiftlik adı ya da şifre hatalı.":"Kullanıcı adı ya da şifre hatalı.");var x=document.getElementById("gpw");if(x){x.value="";x.focus()}return}
-    GT.fails=0;if(GT.role=="Çiftçi"&&!exF){var fr=Object.assign({},rec,{farm:fa});AUTHS=AUTHS.map(function(x){return x===rec?fr:x});rec=fr;authSave(AUTHS).catch(function(){});unameToProfile(rec.uname,"",fa,rec.aid)}
-    if(rec.role!==GT.role){var nr=Object.assign({},rec,{role:GT.role});AUTHS=AUTHS.map(function(x){return x===rec?nr:x});rec=nr;authSave(AUTHS).catch(function(){})}AUTH=rec;GT.last=rec.uname;sesSet(rec,keep);gateEnter(GT.role)}
-  catch(e){gBusy(false);gErr("Giriş yapılamadı.")}}
-function gReset(){var u=document.getElementById("gfu").value.trim(),r=authFind(u);if(!r){gErr("Bu kullanıcı adıyla kayıtlı bir hesap bulunamadı.");return}GT.rs=r;GT.step="reset2";GT.err="";gateDraw()}
-async function gReset2(){if(GT.busy||!GT.rs)return;var p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value;
-  if(p1.length<6){gErr("Şifre en az 6 karakter olmalı.");return}
+  try{
+    var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:window.location.origin+"/login/",data:{first_name:first,last_name:last,full_name:first+" "+last,username:username,role:GT.role,farm:farm}}});
+    if(r.error){gBusy(false);gErr(r.error.message);return}
+    GT.last=email;gBusy(false);
+    if(!r.data.session||!r.data.user){GT.step="login";GT.err="Hesap oluşturuldu. Giriş yapmadan önce e-posta adresinize gönderilen doğrulama bağlantısını açın.";gateDraw();return}
+    AUTH=authFromUser(r.data.user);gateEnter(AUTH.role)
+  }catch(e){gBusy(false);gErr("Hesap oluşturulamadı: "+(e.message||"Supabase bağlantısını kontrol edin."))}
+}
+async function gLogin(){
+  if(GT.busy)return;var email=document.getElementById("gemail").value.trim(),password=document.getElementById("gpw").value;
+  if(!emailOk(email)||!password){gErr("Geçerli e-posta adresinizi ve şifrenizi girin.");return}
+  gBusy(true);gErr("");
+  try{
+    var r=await sb.auth.signInWithPassword({email:email,password:password});
+    if(r.error){gBusy(false);gErr(r.error.message);return}
+    if(!r.data.user){gBusy(false);gErr("Supabase bir kullanıcı döndürmedi; tekrar deneyin.");return}
+    AUTH=authFromUser(r.data.user);GT.last=AUTH.email;gBusy(false);gateEnter(AUTH.role)
+  }catch(e){gBusy(false);gErr("Giriş yapılamadı: "+(e.message||"Supabase bağlantısını kontrol edin."))}
+}
+async function gReset(){
+  var email=document.getElementById("gfu").value.trim();if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
+  gBusy(true);gErr("");
+  try{
+    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/login/"});
+    gBusy(false);if(r.error){gErr(r.error.message);return}
+    GT.last=email;GT.step="login";GT.err="";gateDraw();toast("E-posta gönderildiyse şifre sıfırlama bağlantısı yakında ulaşır.")
+  }catch(e){gBusy(false);gErr("Sıfırlama e-postası gönderilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."))}
+}
+async function gReset2(){
+  if(GT.busy)return;var p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value;
+  if(!pwOk(p1)){gErr("Şifre en az 6 karakter olmalı ve en az bir harf ile bir rakam içermelidir.");return}
   if(p1!==p2){gErr("Şifreler aynı değil.");return}
-  gBusy(true);gErr("");try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16))),hs=await pwHash(p1,salt,150000),old=GT.rs,nr=Object.assign({},old,{salt:salt,hash:hs,it:150000,at:Date.now()}),list=AUTHS.map(function(x){return x.aid===old.aid?nr:x});
-    await authSave(list);AUTHS=list;AUTH=nr;GT.rs=null;GT.last=nr.uname;sesSet(nr,false);gBusy(false);toast("Şifre güncellendi ✓");gateEnter(nr.role||GT.role)}
-  catch(e){gBusy(false);gErr("Şifre kaydedilemedi.")}}
-function gLogout(){sesClr();if(AUTH)GT.last=AUTH.uname;AUTH=null;if(DB){me=UID;myP={};PN=""}GATE_ON=true;GT.step=AUTHS.length?"login":"new";GT.err="";GT.show=true;cart={};gateDraw();toast("Çıkış yapıldı")}
-setTimeout(function(){if(typeof claude==="undefined"||!claude.use)gateInit()},0);
-setTimeout(function(){if(!gateStarted)gateInit()},15000);
+  gBusy(true);gErr("");
+  try{
+    var r=await sb.auth.updateUser({password:p1});gBusy(false);
+    if(r.error){gErr(r.error.message);return}
+    if(!r.data.user){gErr("Şifre güncellendi ancak oturum bulunamadı. Giriş sayfasından oturum açın.");GT.step="login";gateDraw();return}
+    AUTH=authFromUser(r.data.user);GT.last=AUTH.email;passwordRecovery=false;gateEnter(AUTH.role)
+  }catch(e){gBusy(false);gErr("Şifre güncellenemedi: "+(e.message||"Supabase bağlantısını kontrol edin."))}
+}
+async function gLogout(){var r=await sb.auth.signOut();if(r.error){gErr("Çıkış yapılamadı: "+r.error.message);return}AUTH=null;GT.step="login";GT.err="";gateDraw();toast("Çıkış yapıldı")}
+sb.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"){passwordRecovery=true;GT.step="reset2";GT.err="";if(session&&session.user){AUTH=authFromUser(session.user);GT.last=AUTH.email}gateDraw()}});
+setTimeout(gateInit,0);
 </script>
 </body>
 </html>
