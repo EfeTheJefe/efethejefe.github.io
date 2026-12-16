@@ -155,7 +155,7 @@ function sesSet(x,keep){var k=sesKey(x);SES_MEM=k;try{if(keep)localStorage.setIt
 function sesClr(){SES_MEM="";try{localStorage.removeItem("hk_keep")}catch(e){}}
 var gateStarted=false;
 function gateInit(){if(gateStarted)return;gateStarted=true;authLoad().catch(function(){return[]}).then(function(list){AUTHS=list||[];var k=sesFind();
-  if(k){AUTH=k;gateEnter(k.role);return}if(AUTHS[0]&&AUTHS[0].role)GT.role=AUTHS[0].role=="Çiftçi"?"Çiftçi":"Tüketici";var _t=new URLSearchParams(location.search).get("t");GT.step=_t=="new"?"new":_t=="login"?"login":(AUTHS.length?"login":"new");gateDraw()})}
+  if(k){AUTH=k;gateEnter(k.role);return}if(AUTHS[0]&&AUTHS[0].role)GT.role=AUTHS[0].role=="Çiftçi"?"Çiftçi":"Tüketici";var _t=new URLSearchParams(location.search).get("t");GT.step=_t=="new"?"new":"login";gateDraw()})}
 function gateEnter(role){if(AUTH&&DB){me=AUTH.aid;myP=(PR&&PR[me])||{};PN=String(myP.name||"")}ROLE=role=="Çiftçi"?"Çiftçi":"Tüketici";fm=ROLE;view=fm=="Çiftçi"?"f":"d";GATE_ON=false;var g=document.getElementById("gate");if(g&&!g.hidden)welShow(g);render()}
 /* giriş → kart sola kayar, "Hoş geldiniz" ekranı gelir, 3 sn sonra uygulama aşağıdan kayarak açılır */
 var WEL=0;
@@ -165,7 +165,7 @@ function welShow(g){var tk=++WEL,box=document.getElementById("gbox"),c=box&&box.
     box.innerHTML='<div class="gc wel" role="status" aria-live="polite"><div class="wave">👋</div><div class="whi">'+"Hoş geldiniz,"+'</div><h1 class="wname">'+esc(nm)+'</h1><div class="sub wrole">'+(ROLE=="Çiftçi"?'🌾 '+"Çiftçi olarak oturum açtınız":'🧺 '+"Tüketici olarak oturum açtınız")+'</div><div class="wbar"><i></i></div></div>'},c?380:0);
   setTimeout(function(){welDone(tk)},(c?380:0)+3000)}
 function welDone(tk){if(tk!==WEL||GATE_ON)return;WEL++;var g=document.getElementById("gate");if(!g||g.hidden)return;g.classList.add("up");document.body.classList.add("appin");
-  setTimeout(function(){location.href="/anasayfa/"+encodeURIComponent(ROLE)+"&k="+encodeURIComponent(AUTH&&AUTH.uname||"")},650)}
+  setTimeout(function(){location.href="https://hasatkoprusu.com/dashboard?rol="+encodeURIComponent(ROLE)+"&k="+encodeURIComponent(AUTH&&AUTH.uname||"")},650)}
 function gRole(r){GT.role=r;var fw=document.getElementById("gfw");if(fw)fw.hidden=r!="Çiftçi";document.querySelectorAll("#gate .role").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-r")==r)})}
 function gPw(id){var i=document.getElementById(id);if(i)i.type=i.type=="password"?"text":"password"}
 function gErr(t){GT.err=t;var e=document.getElementById("gerr");if(e)e.textContent=t;var c=document.querySelector("#gbox .gc");if(c&&t){c.classList.remove("shake","enter","intro");void c.offsetWidth;c.classList.add("shake")}}
