@@ -1,1 +1,239 @@
-this is a test file
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hasat Köprüsü — Hesap oluştur</title>
+<style>
+/* ===== temel görünüm (renkler, yazı, form öğeleri) ===== */
+:root{--bg:#f6f3ea;--card:#fff;--tx:#1f2a1d;--mu:#6b7566;--pr:#2f7d32;--prt:#fff;--ac:#e8f3e3;--wa:#c8641a;--bad:#b3261e;--wt:#bcd8e6;--rd:#c0903a;--bd:#e4e0d2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a13;--card:#1e271c;--tx:#eef2ea;--mu:#9aa595;--pr:#6fcf73;--prt:#10200f;--ac:#26351f;--wa:#f0955a;--bad:#f2877c;--wt:#23404f;--rd:#b8935a;--bd:#2f3a2c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a13;--card:#1e271c;--tx:#eef2ea;--mu:#9aa595;--pr:#6fcf73;--prt:#10200f;--ac:#26351f;--wa:#f0955a;--bad:#f2877c;--wt:#23404f;--rd:#b8935a;--bd:#2f3a2c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);margin:0}
+h1{font-size:20px}h1 span{color:var(--pr)}
+.sub{font-size:13px;color:var(--mu)}
+textarea{min-height:90px;font-family:inherit}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.btn{border:0;background:var(--pr);color:var(--prt);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;width:auto}
+.btn.big{width:100%;padding:14px;font-size:16px;margin-top:10px}
+.btn.o{background:none;color:var(--pr);border:1px solid var(--pr)}
+label{font-size:13px;color:var(--mu);display:block;margin:10px 0 4px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;background:var(--card);font-size:14px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.s{opacity:1}
+.lg{display:flex;gap:4px}.lg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:5px 8px;font-size:12px}.lg button.on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}.seg{display:flex;background:var(--ac);border-radius:10px;padding:3px;margin:6px 0}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;color:var(--tx);font-size:14px}
+.seg button.on{background:var(--pr);color:var(--prt);font-weight:600}
+.seg button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--wa);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== giriş ekranı ===== */
+#gate{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 16px 24px}
+#gate[hidden]{display:none}
+.gc{width:100%;max-width:400px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px 20px;margin:auto 0;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.gc h1{font-size:26px;text-align:center}.gc .sub{text-align:center}
+.gc label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mu)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.role{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;font-size:14px}
+.role b{display:block;font-size:30px;margin-bottom:4px;font-weight:400}
+.role.on{border-color:var(--pr);background:var(--ac);font-weight:700}
+.gerr{color:var(--bad);font-size:13px;margin-top:10px;min-height:1px}
+.glink{background:none;border:0;color:var(--pr);text-decoration:underline;font-size:13px;cursor:pointer;padding:4px}
+.pw{position:relative}.pw input{padding-right:46px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:18px;cursor:pointer;padding:4px 6px}
+/* --- giriş ekranı: animasyonlu tarla sahnesi --- */
+#gate{--sky1:#bfe3f5;--sky2:#f3f0e3;--h1:#b9dc9c;--h2:#8cc46a;--h3:#5e9e43;--wh:#d6a23e;--sun:#ffd35c;--cloud:#fff;--star:transparent;background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%);padding:0;align-items:center;overflow:hidden auto}
+:root[data-theme="dark"] #gate{--sky1:#0d1a2c;--sky2:#17261a;--h1:#2a4a24;--h2:#22401d;--h3:#183315;--wh:#a77d2c;--sun:#e8ecf3;--cloud:rgba(255,255,255,.16);--star:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gate{--sky1:#0d1a2c;--sky2:#17261a;--h1:#2a4a24;--h2:#22401d;--h3:#183315;--wh:#a77d2c;--sun:#e8ecf3;--cloud:rgba(255,255,255,.16);--star:#fff}}
+#gscene{position:fixed;inset:0;pointer-events:none;z-index:0}
+#gscene svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+#gbox{position:relative;z-index:1;width:100%;max-width:420px;margin:auto;padding:28px 16px 40px;min-height:100%;display:flex;align-items:center}
+#gate .gc{background:var(--card);background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 18px 50px rgba(30,50,20,.18),0 2px 6px rgba(0,0,0,.05);border-radius:22px}
+#gate .gc.intro{animation:gIn .7s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes gIn{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+#gate .gc.enter>*{animation:gUp .38s ease both}
+#gate .gc.enter>:nth-child(2){animation-delay:.03s}#gate .gc.enter>:nth-child(3){animation-delay:.06s}#gate .gc.enter>:nth-child(4){animation-delay:.09s}#gate .gc.enter>:nth-child(5){animation-delay:.12s}#gate .gc.enter>:nth-child(6){animation-delay:.15s}#gate .gc.enter>:nth-child(7){animation-delay:.18s}#gate .gc.enter>:nth-child(8){animation-delay:.21s}#gate .gc.enter>:nth-child(9){animation-delay:.24s}#gate .gc.enter>:nth-child(n+10){animation-delay:.27s}
+@keyframes gUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#gate .gc.shake{animation:gShake .42s ease}
+@keyframes gShake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+#gate.out{animation:gOut .45s ease forwards}
+@keyframes gOut{to{opacity:0;transform:scale(1.04);filter:blur(4px)}}
+.glogo{display:inline-block;transform-origin:50% 90%;animation:gSway 3.2s ease-in-out infinite}
+@keyframes gSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.gseg{position:relative;padding:4px!important;border-radius:14px!important}
+.gseg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--pr);box-shadow:0 4px 12px rgba(47,125,50,.3);transition:transform .38s cubic-bezier(.3,1.3,.5,1)}
+.gseg[data-t="new"]::before{transform:translateX(100%)}
+.gseg button{position:relative;z-index:1;background:none!important;transition:color .25s;font-weight:600}
+.gseg button.on{color:var(--prt)!important}
+#gate .role{transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+#gate .role:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+#gate .role:active{transform:scale(.97)}
+#gate .role.on{box-shadow:0 8px 20px rgba(47,125,50,.22)}
+#gate .role.on b{animation:gPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gPop{0%{transform:scale(.7) rotate(-12deg)}60%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+#gate input{transition:border-color .2s,box-shadow .2s,background .2s}
+#gate input:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 4px rgba(47,125,50,.16)}
+#gate #gfw{display:block!important;max-height:160px;opacity:1;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,visibility 0s}
+#gate #gfw[hidden]{max-height:0;opacity:0;visibility:hidden;transition:max-height .3s ease,opacity .2s ease,visibility 0s .3s}
+#gate .btn.big{position:relative;background:linear-gradient(135deg,var(--pr),#47a04b);box-shadow:0 8px 18px rgba(47,125,50,.28);transition:transform .15s,box-shadow .2s,filter .2s;margin-top:6px}
+#gate .btn.big:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(47,125,50,.34)}
+#gate .btn.big:active{transform:translateY(0) scale(.98)}
+#gate .btn.big.ld{color:transparent!important;pointer-events:none}
+#gate .btn.big.ld::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:gSpin .7s linear infinite}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+.gerr:not(:empty){animation:gUp .25s ease}
+/* tarla sahnesinin hareketleri */
+.gcl{animation:gDrift linear infinite}.gcl.c1{animation-duration:70s}.gcl.c2{animation-duration:95s;animation-delay:-40s}.gcl.c3{animation-duration:120s;animation-delay:-80s}
+@keyframes gDrift{from{transform:translateX(-320px)}to{transform:translateX(1760px)}}
+.gst{animation:gTw 4s ease-in-out infinite}@keyframes gTw{0%,100%{opacity:.25}50%{opacity:1}}
+.gsun{transform-origin:1180px 170px;animation:gGlow 6s ease-in-out infinite}
+@keyframes gGlow{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.08);opacity:1}}
+.ghill{animation:gHill 14s ease-in-out infinite alternate}.ghill.b{animation-duration:18s}.ghill.c{animation-duration:22s}
+@keyframes gHill{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.gwh{transform-box:fill-box;transform-origin:50% 100%;animation:gWh 2.8s ease-in-out infinite}
+@keyframes gWh{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.gbird{animation:gBird 26s linear infinite}.gbird.b2{animation-duration:34s;animation-delay:-12s}
+@keyframes gBird{from{transform:translate(-120px,0)}50%{transform:translate(720px,-40px)}to{transform:translate(1600px,10px)}}
+.gwing{animation:gFlap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes gFlap{to{transform:scaleY(.4)}}
+/* --- hoş geldiniz geçişi --- */
+#gate .gc.slideout{animation:wOut .38s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes wOut{to{opacity:0;transform:translateX(-115%) rotate(-3deg)}}
+#gate .gc.wel{text-align:center;padding:34px 22px 22px;animation:wIn .55s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes wIn{from{opacity:0;transform:translateX(115%) rotate(3deg)}to{opacity:1;transform:none}}
+.wel .wave{font-size:58px;display:inline-block;transform-origin:70% 75%;animation:wWave 1.4s ease-in-out .4s 2}
+@keyframes wWave{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(8deg)}}
+.wel .whi{font-size:18px;color:var(--mu);margin-top:8px;animation:gUp .4s ease .2s both}
+.wel .wname{font-size:30px;margin-top:2px;word-break:break-word;color:var(--pr);animation:wPop .55s cubic-bezier(.3,1.5,.5,1) .3s both}
+@keyframes wPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.wel .wrole{margin-top:10px;animation:gUp .4s ease .45s both}
+.wbar{height:6px;border-radius:6px;background:var(--ac);overflow:hidden;margin:22px 0 4px}
+.wbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pr),#47a04b);border-radius:6px;animation:wFill 3s linear forwards}
+@keyframes wFill{to{width:100%}}
+#gate.up{animation:wUp .7s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes wUp{to{transform:translateY(-100%)}}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Giriş"><div id="gscene" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><g fill="var(--star)"><circle class="gst" cx="683" cy="97" r="1.6" style="animation-delay:-2.6s"/><circle class="gst" cx="168" cy="294" r="1.2" style="animation-delay:-1.5s"/><circle class="gst" cx="138" cy="279" r="1.2" style="animation-delay:-0.1s"/><circle class="gst" cx="908" cy="234" r="1.2" style="animation-delay:-1.0s"/><circle class="gst" cx="1148" cy="237" r="1.2" style="animation-delay:-3.3s"/><circle class="gst" cx="273" cy="134" r="2.2" style="animation-delay:-2.5s"/><circle class="gst" cx="146" cy="315" r="2.2" style="animation-delay:-1.6s"/><circle class="gst" cx="472" cy="43" r="2.2" style="animation-delay:-3.4s"/><circle class="gst" cx="613" cy="234" r="1.2" style="animation-delay:-2.2s"/><circle class="gst" cx="1189" cy="177" r="2.2" style="animation-delay:-3.3s"/><circle class="gst" cx="390" cy="72" r="2.2" style="animation-delay:-2.3s"/><circle class="gst" cx="404" cy="210" r="1.2" style="animation-delay:-2.2s"/><circle class="gst" cx="148" cy="308" r="1.2" style="animation-delay:-2.5s"/><circle class="gst" cx="1036" cy="368" r="2.2" style="animation-delay:-1.7s"/><circle class="gst" cx="663" cy="258" r="2.2" style="animation-delay:-3.7s"/><circle class="gst" cx="760" cy="173" r="1.2" style="animation-delay:-3.2s"/><circle class="gst" cx="519" cy="61" r="2.2" style="animation-delay:-1.2s"/><circle class="gst" cx="1033" cy="195" r="2.2" style="animation-delay:-1.8s"/><circle class="gst" cx="1267" cy="57" r="1.2" style="animation-delay:-2.0s"/><circle class="gst" cx="357" cy="407" r="1.6" style="animation-delay:-0.6s"/><circle class="gst" cx="1021" cy="235" r="1.2" style="animation-delay:-3.8s"/><circle class="gst" cx="178" cy="411" r="2.2" style="animation-delay:-2.3s"/><circle class="gst" cx="662" cy="194" r="2.2" style="animation-delay:-1.4s"/><circle class="gst" cx="1037" cy="316" r="1.6" style="animation-delay:-0.3s"/><circle class="gst" cx="211" cy="158" r="1.6" style="animation-delay:-2.8s"/><circle class="gst" cx="153" cy="51" r="2.2" style="animation-delay:-2.8s"/><circle class="gst" cx="1345" cy="315" r="2.2" style="animation-delay:-3.3s"/><circle class="gst" cx="602" cy="386" r="1.6" style="animation-delay:-3.5s"/><circle class="gst" cx="730" cy="31" r="1.6" style="animation-delay:-1.4s"/><circle class="gst" cx="1271" cy="79" r="1.6" style="animation-delay:-0.2s"/><circle class="gst" cx="608" cy="86" r="2.2" style="animation-delay:-1.0s"/><circle class="gst" cx="820" cy="274" r="1.2" style="animation-delay:-0.7s"/><circle class="gst" cx="842" cy="301" r="1.6" style="animation-delay:-3.5s"/><circle class="gst" cx="901" cy="301" r="1.6" style="animation-delay:-2.8s"/><circle class="gst" cx="754" cy="369" r="1.6" style="animation-delay:-3.8s"/><circle class="gst" cx="329" cy="62" r="1.2" style="animation-delay:-0.6s"/><circle class="gst" cx="1368" cy="139" r="1.2" style="animation-delay:-1.9s"/><circle class="gst" cx="1226" cy="113" r="1.6" style="animation-delay:-1.1s"/><circle class="gst" cx="318" cy="234" r="2.2" style="animation-delay:-1.5s"/><circle class="gst" cx="1179" cy="183" r="1.2" style="animation-delay:-2.8s"/></g><g class="gsun"><circle cx="1180" cy="170" r="110" fill="var(--sun)" opacity=".18"/><circle cx="1180" cy="170" r="70" fill="var(--sun)" opacity=".35"/><circle cx="1180" cy="170" r="46" fill="var(--sun)"/></g><g fill="var(--cloud)" opacity=".85"><g class="gcl c1"><ellipse cx="0" cy="150" rx="70" ry="24"/><ellipse cx="45" cy="135" rx="45" ry="28"/><ellipse cx="-40" cy="142" rx="38" ry="20"/></g><g class="gcl c2"><ellipse cx="0" cy="260" rx="90" ry="26"/><ellipse cx="55" cy="243" rx="52" ry="30"/></g><g class="gcl c3"><ellipse cx="0" cy="90" rx="60" ry="18"/><ellipse cx="30" cy="80" rx="34" ry="20"/></g></g><g class="gbird"><path class="gwing" d="M0 200 q10 -10 20 0 q10 -10 20 0" stroke="#3b4a3a" stroke-width="2.5" fill="none"/></g><g class="gbird b2"><path class="gwing" d="M0 300 q8 -8 16 0 q8 -8 16 0" stroke="#3b4a3a" stroke-width="2" fill="none"/></g><path class="ghill" d="M-60 640 C200 560 380 600 620 590 C860 580 1060 520 1500 600 L1500 900 L-60 900Z" fill="var(--h1)"/><path class="ghill b" d="M-60 720 C240 650 480 700 760 680 C1020 660 1220 640 1500 700 L1500 900 L-60 900Z" fill="var(--h2)"/><path class="ghill c" d="M-60 800 C260 750 560 790 860 770 C1120 755 1300 760 1500 790 L1500 900 L-60 900Z" fill="var(--h3)"/><g stroke="var(--h2)" stroke-width="3" opacity=".55" fill="none"><path d="M120 900 Q420 820 720 800"/><path d="M360 900 Q600 830 820 808"/><path d="M620 900 Q760 840 900 812"/><path d="M900 900 Q960 840 1000 812"/><path d="M1180 900 Q1120 840 1080 812"/></g><g class="gwh" style="animation-delay:-0.0s"><path d="M40 900 Q46 840 43 780" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="43" cy="766" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.4s"><path d="M95 900 Q101 825 98 750" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="98" cy="736" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.7s"><path d="M150 900 Q156 845 153 790" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="153" cy="776" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.1s"><path d="M205 900 Q211 830 208 760" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="208" cy="746" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.5s"><path d="M260 900 Q266 838 263 775" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="263" cy="761" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-1.9s"><path d="M1180 900 Q1186 833 1183 765" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1183" cy="751" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-2.2s"><path d="M1235 900 Q1241 843 1238 785" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1238" cy="771" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-2.6s"><path d="M1290 900 Q1296 825 1293 750" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1293" cy="736" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.2s"><path d="M1345 900 Q1351 840 1348 780" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1348" cy="766" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.5s"><path d="M1400 900 Q1406 830 1403 760" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1403" cy="746" rx="7" ry="20" fill="var(--wh)"/></g><g class="gwh" style="animation-delay:-0.9s"><path d="M1440 900 Q1446 845 1443 790" stroke="var(--wh)" stroke-width="3" fill="none"/><ellipse cx="1443" cy="776" rx="7" ry="20" fill="var(--wh)"/></g></svg></div><div id="gbox"><div class="gc intro"><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:6px">Yükleniyor…</div></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== Hasat Köprüsü — giriş sayfası =====
+   Bu dosya tek başına çalışır: hesaplar bu cihazda (tarayıcıda) saklanır.
+   Giriş başarılı olunca "Hoş geldiniz" ekranı gösterilir, 3 saniye sonra anasayfa.html açılır.
+   Yayındaki uygulamada (claude.ai yapıtı) aynı kod hesapları veritabanında saklar. */
+function T(t){return t}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var x=document.getElementById("toast");x.textContent=T(t);x.className="toast s";setTimeout(function(){x.className="toast"},1600)}
+/* anasayfadaki seçilen tema (açık/koyu) giriş ekranında da geçerli olsun */
+try{var _lk=JSON.parse(localStorage.getItem("hk_look")||"null");if(_lk&&(_lk.mode=="light"||_lk.mode=="dark"))document.documentElement.setAttribute("data-theme",_lk.mode)}catch(e){}
+/* giriş sayfasında uygulamanın kendisi yok: bu değişkenler giriş kodunun beklediği boş karşılıklardır */
+var DB=null,me=null,PR={},PN="",ROLE="Tüketici",fm="Tüketici",view="d",cart={};var myP={};try{myP=JSON.parse(localStorage.getItem("hk_prof")||"null")||{}}catch(e){}
+function render(){}
+/* --- giriş: rol seçimi, kullanıcı adı ve şifre ---
+   Hesap, uygulamayı açan claude.ai hesabına bağlıdır; şifre bu hesaba ait uygulama kilididir.
+   Şifre düz metin olarak saklanmaz: PBKDF2-SHA256 ile türetilmiş özeti kişiye özel alanda (data/users/<id>/auth) tutulur. */
+var AUTH=null,AUTHS=[],UID=null,GT={step:"load",role:"Tüketici",err:"",busy:false,fails:0,until:0,show:false},GATE_ON=true;
+function b64e(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function b64d(t){var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+async function pwHash(pw,salt,it){var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return b64e(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:b64d(salt),iterations:it},k,256))}
+function unOk(u){return /^[\p{L}\d_.]{3,20}$/u.test(u)}
+function unKey(u){return String(u||"").trim().toLocaleLowerCase("tr")}
+function authRef(){return DB&&UID?DB.doc("data/users/"+UID+"/auth"):null}
+/* bir claude.ai hesabında birden çok kullanıcı olabilir; her kullanıcının kendi kimliği (aid) vardır.
+   İlk kullanıcı claude.ai kimliğini kullanır (eski ilanlar ona ait kalır), sonrakiler UID~xxxx alır. */
+function authNorm(v){var base=UID||"local";if(!v)return[];var a=Array.isArray(v.users)?v.users:v.hash?[Object.assign({},v,{aid:base})]:[];return a.filter(function(x){return x&&x.hash&&x.salt&&x.uname}).map(function(x){return Object.assign({},x,{aid:String(x.aid||base)})})}
+function authLoad(){var r=authRef();if(r)return r.get().then(function(d){return authNorm(d.exists?d.data():null)});try{return Promise.resolve(authNorm(JSON.parse(localStorage.getItem("hk_auth")||"null")))}catch(e){return Promise.resolve([])}}
+function authSave(list){var v={kind:"auth",users:list},r=authRef();if(r)return r.set(v);try{localStorage.setItem("hk_auth",JSON.stringify(v))}catch(e){}return Promise.resolve()}
+function authFind(u){var k=unKey(u);return AUTHS.filter(function(x){return unKey(x.uname)===k})[0]||null}
+function authDel(){var r=authRef();if(r)return r.delete();try{localStorage.removeItem("hk_auth")}catch(e){}return Promise.resolve()}
+function sesKey(x){return (UID||"local")+"|"+x.aid+"|"+String(x.hash).slice(0,12)}
+var SES_MEM="";
+function sesFind(){var kp="";try{kp=localStorage.getItem("hk_keep")||""}catch(e){}return AUTHS.filter(function(x){var k=sesKey(x);return k===SES_MEM||k===kp})[0]||null}
+function sesSet(x,keep){var k=sesKey(x);SES_MEM=k;try{if(keep)localStorage.setItem("hk_keep",k);else localStorage.removeItem("hk_keep")}catch(e){}}
+function sesClr(){SES_MEM="";try{localStorage.removeItem("hk_keep")}catch(e){}}
+var gateStarted=false;
+function gateInit(){if(gateStarted)return;gateStarted=true;authLoad().catch(function(){return[]}).then(function(list){AUTHS=list||[];var k=sesFind();
+  if(k){AUTH=k;gateEnter(k.role);return}if(AUTHS[0]&&AUTHS[0].role)GT.role=AUTHS[0].role=="Çiftçi"?"Çiftçi":"Tüketici";var _t=new URLSearchParams(location.search).get("t");GT.step=_t=="login"?"login":"new";gateDraw()})}
+function gateEnter(role){if(AUTH&&DB){me=AUTH.aid;myP=(PR&&PR[me])||{};PN=String(myP.name||"")}ROLE=role=="Çiftçi"?"Çiftçi":"Tüketici";fm=ROLE;view=fm=="Çiftçi"?"f":"d";GATE_ON=false;var g=document.getElementById("gate");if(g&&!g.hidden)welShow(g);render()}
+/* giriş → kart sola kayar, "Hoş geldiniz" ekranı gelir, 3 sn sonra uygulama aşağıdan kayarak açılır */
+var WEL=0;
+function welShow(g){var tk=++WEL,box=document.getElementById("gbox"),c=box&&box.querySelector(".gc"),nm=AUTH&&AUTH.uname?AUTH.uname:(PN||"");
+  if(c){c.classList.remove("enter","intro","shake");c.classList.add("slideout")}
+  setTimeout(function(){if(tk!==WEL||GATE_ON||!box)return;
+    box.innerHTML='<div class="gc wel" role="status" aria-live="polite"><div class="wave">👋</div><div class="whi">'+"Hoş geldiniz,"+'</div><h1 class="wname">'+esc(nm)+'</h1><div class="sub wrole">'+(ROLE=="Çiftçi"?'🌾 '+"Çiftçi olarak oturum açtınız":'🧺 '+"Tüketici olarak oturum açtınız")+'</div><div class="wbar"><i></i></div></div>'},c?380:0);
+  setTimeout(function(){welDone(tk)},(c?380:0)+3000)}
+function welDone(tk){if(tk!==WEL||GATE_ON)return;WEL++;var g=document.getElementById("gate");if(!g||g.hidden)return;g.classList.add("up");document.body.classList.add("appin");
+  setTimeout(function(){location.href="dashboard.html?rol="+encodeURIComponent(ROLE)+"&k="+encodeURIComponent(AUTH&&AUTH.uname||"")},650)}
+function gRole(r){GT.role=r;var fw=document.getElementById("gfw");if(fw)fw.hidden=r!="Çiftçi";document.querySelectorAll("#gate .role").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-r")==r)})}
+function gPw(id){var i=document.getElementById(id);if(i)i.type=i.type=="password"?"text":"password"}
+function gErr(t){GT.err=t;var e=document.getElementById("gerr");if(e)e.textContent=t;var c=document.querySelector("#gbox .gc");if(c&&t){c.classList.remove("shake","enter","intro");void c.offsetWidth;c.classList.add("shake")}}
+function gateDraw(){var gt=document.getElementById("gate");if(!gt)return;gt.hidden=false;gt.classList.remove("out");var g=document.getElementById("gbox"),cls="gc enter"+(GT.intro?"":" intro");GT.intro=1;var st=GT.step,h='<div class="'+cls+'"><div class="lg" style="justify-content:flex-end;align-items:center;margin-bottom:6px">'+(st=="load"?"":'<a href="./" style="margin-right:auto;color:var(--pr);font-size:13px;font-weight:600;text-decoration:none">← '+"Tanıtım"+'</a>')+'</div><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:4px">'+"Tarladan sofraya, aracısız"+'</div>';
+  if(st=="load"){g.innerHTML=h+'<div class="sub" style="margin-top:16px">'+"Yükleniyor…"+'</div></div>';return}
+  var pwf=function(id,lab,ac){return '<label for="'+id+'">'+lab+'</label><div class="pw"><input id="'+id+'" type="password" autocomplete="'+ac+'" maxlength="64"><button type="button" onclick="gPw(\''+id+'\')" aria-label="'+"Şifreyi göster"+'">👁</button></div>'};
+  if(st=="reset2"&&GT.rs){h+='<h2 style="margin-top:16px;font-size:18px">'+"Yeni şifre belirle"+'</h2><div class="sub" style="text-align:left;margin-top:6px">👤 <b>'+esc(GT.rs.uname)+'</b></div>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 6 karakter."+'</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">'+"Şifreyi kaydet ve gir"+'</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.rs=null;GT.err=\'\';gateDraw()">← '+"Girişe dön"+'</button></div></div>';g.innerHTML=h;return}
+  if(st=="forgot"){h+='<h2 style="margin-top:16px;font-size:18px">'+"Şifremi unuttum"+'</h2><div class="sub" style="text-align:left;margin-top:6px">'+"Şifreniz yalnızca bir özet olarak saklanır; geri getirilemez. Şifreyi sıfırlarsanız ilanlarınız, siparişleriniz ve profiliniz kalır, yalnızca yeni bir şifre belirlersiniz."+'</div><label for="gfu">'+"Onay için kullanıcı adınızı yazın"+'</label><input id="gfu" autocomplete="username" maxlength="20"><div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" onclick="gReset()">'+"Şifreyi sıfırla"+'</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.err=\'\';gateDraw()">← '+"Girişe dön"+'</button></div></div>';g.innerHTML=h;return}
+  var isNew=st=="new";
+  h+='<div class="seg gseg" data-t="'+(GT.prevTab&&GT.prevTab!=st?GT.prevTab:st)+'" role="tablist" style="margin-top:16px"><button role="tab" aria-selected="'+(!isNew)+'" class="'+(isNew?"":"on")+'" onclick="gTab(\'login\')">🔑 '+"Oturum aç"+'</button><button role="tab" aria-selected="'+isNew+'" class="'+(isNew?"on":"")+'" onclick="gTab(\'new\')">✨ '+"Hesap oluştur"+'</button></div>';
+
+  h+='<label>'+"Nasıl giriş yapacaksınız?"+'</label><div class="roles"><button type="button" class="role'+(GT.role=="Tüketici"?" on":"")+'" data-r="Tüketici" onclick="gRole(\'Tüketici\')"><b>🧺</b>'+"Tüketici"+'<div class="sub" style="font-size:11px;margin-top:2px">'+"Ürün al"+'</div></button><button type="button" class="role'+(GT.role=="Çiftçi"?" on":"")+'" data-r="Çiftçi" onclick="gRole(\'Çiftçi\')"><b>🌾</b>'+"Çiftçi"+'<div class="sub" style="font-size:11px;margin-top:2px">'+"Ürün sat"+'</div></button></div>';
+  if(isNew)h+='<label for="gnm">'+"Ad Soyad"+'</label><input id="gnm" autocomplete="name" maxlength="40" placeholder="'+"örn. Ayşe Yılmaz"+'"><div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">'+"Çiftlik adı"+'</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="'+"örn. Yılmaz Çiftliği"+'"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"Müşteriler ilanlarınızda bu adı görür."+'</div></div>';
+  h+='<label for="gun">'+"Kullanıcı adı"+'</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="'+"örn. ayse_ciftlik"+'">'+(isNew?'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"3–20 karakter: harf, rakam, _ ve . kullanılabilir. Diğer kullanıcılar bu adı görür."+'</div>':'');
+  if(!isNew)h+='<div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">'+"Çiftlik adı"+'</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="'+"örn. Yılmaz Çiftliği"+'"></div>';
+  h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
+  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 6 karakter."+'</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
+  else h+='<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px;margin-top:12px"><input type="checkbox" id="gkeep" style="width:auto"> '+"Bu cihazda oturumum açık kalsın"+'</label>';
+  h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 '+"Oturum aç")+'</button>';
+  if(!isNew)h+='<div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'forgot\';GT.err=\'\';gateDraw()">'+"Şifremi unuttum"+'</button></div>';
+  h+='<div class="sub" style="font-size:11px;margin-top:14px">🔒 '+(DB&&me?"Hesabınız claude.ai hesabınıza bağlıdır. Şifreniz düz metin olarak saklanmaz.":"Çevrimdışı mod: hesap yalnızca bu cihazda saklanır.")+'</div></div>';
+  g.innerHTML=h;var f=document.getElementById("gun");if(f&&!isNew&&GT.last&&GT.show)f.value=GT.last;
+  var sg=g.querySelector(".gseg");if(sg&&sg.dataset.t!=st)requestAnimationFrame(function(){requestAnimationFrame(function(){sg.dataset.t=st})});GT.prevTab=st;
+  g.querySelectorAll("input").forEach(function(i){i.addEventListener("keydown",function(e){if(e.key=="Enter"){e.preventDefault();isNew?gNew():gLogin()}})});
+  setTimeout(function(){var x=document.getElementById("gun");if(x&&!x.value)x.focus()},50)}
+function gTab(t){var keep=GT.keep||(GT.keep={});["gun","gnm","gfarm"].forEach(function(id){var e=document.getElementById(id);if(e)keep[id]=e.value});GT.step=t;GT.err="";gateDraw();Object.keys(keep).forEach(function(id){var e=document.getElementById(id);if(e&&keep[id])e.value=keep[id]})}
+function gBusy(b){GT.busy=b;var x=document.getElementById("gbtn");if(x){x.disabled=b;x.classList.toggle("ld",b)}}
+async function gNew(){if(GT.busy)return;var u=document.getElementById("gun").value.trim(),p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value,nm=document.getElementById("gnm").value.replace(/\s+/g," ").trim().slice(0,40),fa=GT.role=="Çiftçi"?document.getElementById("gfarm").value.replace(/\s+/g," ").trim().slice(0,40):"";
+  if(nm.length<2||!/\p{L}/u.test(nm)){gErr("Lütfen adınızı ve soyadınızı yazın.");return}
+  if(GT.role=="Çiftçi"&&fa.length<2){gErr("Çiftçi hesabı için çiftlik adı gerekli.");return}
+  if(!unOk(u)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca harf, rakam, _ ve . kullanın.") ;return}
+  if(p1.length<6){gErr("Şifre en az 6 karakter olmalı.");return}
+  if(p1!==p2){gErr("Şifreler aynı değil.");return}
+  if(!(window.crypto&&crypto.subtle)){gErr("Bu tarayıcı güvenli şifre özelliğini desteklemiyor.");return}
+  gBusy(true);gErr("");
+  var tk=function(){gBusy(false);gErr("Bu kullanıcı adı alınmış; başka bir ad deneyin.")};
+  try{if(authFind(u)){tk();return}
+    if(DB){var all=await DB.collection("profiles").get(),k=unKey(u);if(all.docs.some(function(d){var x=d.data();return x&&unKey(x.uname)===k})){tk();return}}
+    var base=UID||"local",aid=AUTHS.some(function(x){return x.aid===base})?base+"~"+Date.now().toString(36):base;
+    var salt=b64e(crypto.getRandomValues(new Uint8Array(16))),it=150000,hs=await pwHash(p1,salt,it);
+    var rec={uname:u,salt:salt,hash:hs,it:it,role:GT.role,aid:aid,farm:fa||"",at:Date.now()};await authSave(AUTHS.concat([rec]));AUTHS=AUTHS.concat([rec]);AUTH=rec;
+    await unameToProfile(u,nm,fa,aid);sesSet(rec,false);gBusy(false);gateEnter(GT.role)}
+  catch(e){gBusy(false);gErr("Hesap oluşturulamadı; bağlantınızı kontrol edip tekrar deneyin.")}}
+function unameToProfile(u,nm,fa,aid){var up={uname:u};if(nm)up.name=nm;if(fa)up.farm=fa;
+  if(DB&&aid){var ref=DB.collection("profiles").doc(aid);return ref.get().then(function(d){if(d.exists)return ref.update(up);return ref.set({uid:aid,name:nm||u,farm:fa||"",il:"Ankara",dist:"",phone:"",bio:"",photo:"",uname:u,ts:Date.now()})}).catch(function(){})}
+  myP=Object.assign({},myP,up,{name:nm||myP.name||u});PN=myP.name;try{localStorage.setItem("hk_prof",JSON.stringify(myP))}catch(e){}return Promise.resolve()}
+async function gLogin(){if(GT.busy)return;if(Date.now()<GT.until){gErr(("Çok fazla hatalı deneme. "+Math.ceil((GT.until-Date.now())/1000)+" saniye sonra tekrar deneyin."));return}
+  var u=document.getElementById("gun").value.trim(),pw=document.getElementById("gpw").value,keep=document.getElementById("gkeep").checked,fe=document.getElementById("gfarm"),fa=GT.role=="Çiftçi"&&fe?fe.value.replace(/\s+/g," ").trim().slice(0,40):"";
+  if(!u||!pw){gErr("Kullanıcı adı ve şifre gerekli.");return}
+  if(GT.role=="Çiftçi"&&fa.length<2){gErr("Çiftçi olarak oturum açmak için çiftlik adınızı yazın.");return}
+  if(!AUTHS.length){gErr("Henüz kayıtlı bir kullanıcı yok. Önce \"Hesap oluştur\" sekmesinden hesabınızı oluşturun.");return}gBusy(true);gErr("");
+  var rec=authFind(u);
+  var exF=rec?String((DB&&PR&&PR[rec.aid]&&PR[rec.aid].farm)||(!DB&&myP&&myP.uname&&unKey(myP.uname)===unKey(rec.uname)&&myP.farm)||rec.farm||""):"";
+  try{var hs=rec?await pwHash(pw,rec.salt,rec.it||150000):"",ok=!!rec&&hs===rec.hash&&(GT.role!="Çiftçi"||!exF||unKey(exF)===unKey(fa));gBusy(false);
+    if(!ok){GT.fails++;if(GT.fails>=5){GT.until=Date.now()+30000;GT.fails=0}gErr(GT.role=="Çiftçi"?"Kullanıcı adı, çiftlik adı ya da şifre hatalı.":"Kullanıcı adı ya da şifre hatalı.");var x=document.getElementById("gpw");if(x){x.value="";x.focus()}return}
+    GT.fails=0;if(GT.role=="Çiftçi"&&!exF){var fr=Object.assign({},rec,{farm:fa});AUTHS=AUTHS.map(function(x){return x===rec?fr:x});rec=fr;authSave(AUTHS).catch(function(){});unameToProfile(rec.uname,"",fa,rec.aid)}
+    if(rec.role!==GT.role){var nr=Object.assign({},rec,{role:GT.role});AUTHS=AUTHS.map(function(x){return x===rec?nr:x});rec=nr;authSave(AUTHS).catch(function(){})}AUTH=rec;GT.last=rec.uname;sesSet(rec,keep);gateEnter(GT.role)}
+  catch(e){gBusy(false);gErr("Giriş yapılamadı.")}}
+function gReset(){var u=document.getElementById("gfu").value.trim(),r=authFind(u);if(!r){gErr("Bu kullanıcı adıyla kayıtlı bir hesap bulunamadı.");return}GT.rs=r;GT.step="reset2";GT.err="";gateDraw()}
+async function gReset2(){if(GT.busy||!GT.rs)return;var p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value;
+  if(p1.length<6){gErr("Şifre en az 6 karakter olmalı.");return}
+  if(p1!==p2){gErr("Şifreler aynı değil.");return}
+  gBusy(true);gErr("");try{var salt=b64e(crypto.getRandomValues(new Uint8Array(16))),hs=await pwHash(p1,salt,150000),old=GT.rs,nr=Object.assign({},old,{salt:salt,hash:hs,it:150000,at:Date.now()}),list=AUTHS.map(function(x){return x.aid===old.aid?nr:x});
+    await authSave(list);AUTHS=list;AUTH=nr;GT.rs=null;GT.last=nr.uname;sesSet(nr,false);gBusy(false);toast("Şifre güncellendi ✓");gateEnter(nr.role||GT.role)}
+  catch(e){gBusy(false);gErr("Şifre kaydedilemedi.")}}
+function gLogout(){sesClr();if(AUTH)GT.last=AUTH.uname;AUTH=null;if(DB){me=UID;myP={};PN=""}GATE_ON=true;GT.step=AUTHS.length?"login":"new";GT.err="";GT.show=true;cart={};gateDraw();toast("Çıkış yapıldı")}
+setTimeout(function(){if(typeof claude==="undefined"||!claude.use)gateInit()},0);
+setTimeout(function(){if(!gateStarted)gateInit()},15000);
+</script>
+</body>
+</html>
