@@ -137,7 +137,7 @@ var passwordRecovery=new URLSearchParams(location.hash.slice(1)).get("type")==="
 function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
 function unOk(u){return /^[a-z0-9_]{3,20}$/.test(u)}
 function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
-function pwOk(p){return p.length>=6&&/\p{L}/u.test(p)&&/\d/.test(p)}
+function pwOk(p){return p.length>=8&&/\p{Ll}/u.test(p)&&/\p{Lu}/u.test(p)}
 var gateStarted=false;
 function gateInit(){if(gateStarted)return;gateStarted=true;if(passwordRecovery){GT.step="reset2";gateDraw();return}
   sb.auth.getSession().then(function(r){if(r.error){GT.step="new";gateDraw();gErr("Oturum kontrol edilemedi: "+r.error.message);return}
@@ -160,7 +160,7 @@ function gErr(t){GT.err=t;var e=document.getElementById("gerr");if(e)e.textConte
 function gateDraw(){var gt=document.getElementById("gate");if(!gt)return;gt.hidden=false;gt.classList.remove("out");var g=document.getElementById("gbox"),cls="gc enter"+(GT.intro?"":" intro");GT.intro=1;var st=GT.step,h='<div class="'+cls+'"><div class="lg" style="justify-content:flex-end;align-items:center;margin-bottom:6px">'+(st=="load"?"":'<a href="./" style="margin-right:auto;color:var(--pr);font-size:13px;font-weight:600;text-decoration:none">← '+"Tanıtım"+'</a>')+'</div><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:4px">'+"Tarladan sofraya, aracısız"+'</div>';
   if(st=="load"){g.innerHTML=h+'<div class="sub" style="margin-top:16px">'+"Yükleniyor…"+'</div></div>';return}
   var pwf=function(id,lab,ac){return '<label for="'+id+'">'+lab+'</label><div class="pw"><input id="'+id+'" type="password" autocomplete="'+ac+'" maxlength="64"><button type="button" onclick="gPw(\''+id+'\')" aria-label="'+"Şifreyi göster"+'">👁</button></div>'};
-  if(st=="reset2"&&GT.rs){h+='<h2 style="margin-top:16px;font-size:18px">'+"Yeni şifre belirle"+'</h2><div class="sub" style="text-align:left;margin-top:6px">👤 <b>'+esc(GT.rs.uname)+'</b></div>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 6 karakter."+'</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">'+"Şifreyi kaydet ve gir"+'</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.rs=null;GT.err=\'\';gateDraw()">← '+"Girişe dön"+'</button></div></div>';g.innerHTML=h;return}
+  if(st=="reset2"&&GT.rs){h+='<h2 style="margin-top:16px;font-size:18px">'+"Yeni şifre belirle"+'</h2><div class="sub" style="text-align:left;margin-top:6px">👤 <b>'+esc(GT.rs.uname)+'</b></div>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 8 karakter; en az bir küçük ve bir büyük harf."+'</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">'+"Şifreyi kaydet ve gir"+'</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.rs=null;GT.err=\'\';gateDraw()">← '+"Girişe dön"+'</button></div></div>';g.innerHTML=h;return}
   if(st=="forgot"){h+='<h2 style="margin-top:16px;font-size:18px">'+"Şifremi unuttum"+'</h2><div class="sub" style="text-align:left;margin-top:6px">'+"Şifreniz yalnızca bir özet olarak saklanır; geri getirilemez. Şifreyi sıfırlarsanız ilanlarınız, siparişleriniz ve profiliniz kalır, yalnızca yeni bir şifre belirlersiniz."+'</div><label for="gfu">'+"Onay için kullanıcı adınızı yazın"+'</label><input id="gfu" autocomplete="username" maxlength="20"><div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" onclick="gReset()">'+"Şifreyi sıfırla"+'</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.err=\'\';gateDraw()">← '+"Girişe dön"+'</button></div></div>';g.innerHTML=h;return}
   var isNew=st=="new";
   h+='<div class="seg gseg" data-t="'+(GT.prevTab&&GT.prevTab!=st?GT.prevTab:st)+'" role="tablist" style="margin-top:16px"><button role="tab" aria-selected="'+(!isNew)+'" class="'+(isNew?"":"on")+'" onclick="gTab(\'login\')">🔑 '+"Oturum aç"+'</button><button role="tab" aria-selected="'+isNew+'" class="'+(isNew?"on":"")+'" onclick="gTab(\'new\')">✨ '+"Hesap oluştur"+'</button></div>';
@@ -170,7 +170,7 @@ function gateDraw(){var gt=document.getElementById("gate");if(!gt)return;gt.hidd
   h+='<label for="gun">'+"Kullanıcı adı"+'</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase()" placeholder="'+"örn. ayse_ciftlik"+'">'+(isNew?'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"3–20 karakter: küçük harf (a-z), rakam ve _ kullanılabilir; boşluk kullanılamaz."+'</div>':'');
   if(!isNew)h+='<div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">'+"Çiftlik adı"+'</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="'+"örn. Yılmaz Çiftliği"+'"></div>';
   h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
-  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 6 karakter."+'</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
+  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 8 karakter; en az bir küçük ve bir büyük harf."+'</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
   else h+='<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px;margin-top:12px"><input type="checkbox" id="gkeep" style="width:auto"> '+"Bu cihazda oturumum açık kalsın"+'</label>';
   h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 '+"Oturum aç")+'</button>';
   if(!isNew)h+='<div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'forgot\';GT.err=\'\';gateDraw()">'+"Şifremi unuttum"+'</button></div>';
@@ -184,7 +184,7 @@ function gateDraw(){
   var g=document.getElementById("gbox"),st=GT.step,isNew=st=="new",h='<div class="gc enter"><div class="lg" style="justify-content:flex-end;align-items:center;margin-bottom:6px"><a href="./" style="margin-right:auto;color:var(--pr);font-size:13px;font-weight:600;text-decoration:none">← Tanıtım</a></div><h1><span class="glogo">🌾</span> Hasat <span>Köprüsü</span></h1><div class="sub" style="margin-top:4px;text-align:center">Tarladan sofraya, aracısız</div>';
   if(st=="load"){g.innerHTML=h+'<div class="sub" style="margin-top:16px">Yükleniyor…</div></div>';return}
   var pwf=function(id,lab,ac){return '<label for="'+id+'">'+lab+'</label><div class="pw"><input id="'+id+'" type="password" autocomplete="'+ac+'" maxlength="64"><button type="button" onclick="gPw(\''+id+'\')" aria-label="Şifreyi göster">👁</button></div>'};
-  if(st=="reset2"){h+='<h2 style="margin-top:16px;font-size:18px">Yeni şifre belirle</h2>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir harf ve bir rakam.</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">Şifreyi kaydet</button></div>';g.innerHTML=h;return}
+  if(st=="reset2"){h+='<h2 style="margin-top:16px;font-size:18px">Yeni şifre belirle</h2>'+pwf("gpw","Yeni şifre","new-password")+'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 8 karakter; en az bir küçük ve bir büyük harf.</div>'+pwf("gpw2","Yeni şifre (tekrar)","new-password")+'<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset2()">Şifreyi kaydet</button></div>';g.innerHTML=h;return}
   if(st=="forgot"){h+='<h2 style="margin-top:16px;font-size:18px">Şifremi unuttum</h2><label for="gfu">Sıfırlama bağlantısı için e-posta adresiniz</label><input id="gfu" type="email" autocomplete="email" maxlength="254"><div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="gReset()">Sıfırlama bağlantısı gönder</button><div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'login\';GT.err=\'\';gateDraw()">← Girişe dön</button></div></div>';g.innerHTML=h;return}
   h+='<div class="seg gseg" data-t="'+st+'" role="tablist" style="margin-top:16px"><button role="tab" aria-selected="'+(!isNew)+'" class="'+(isNew?"":"on")+'" onclick="gTab(\'login\')">🔑 Oturum aç</button><button role="tab" aria-selected="'+isNew+'" class="'+(isNew?"on":"")+'" onclick="gTab(\'new\')">✨ Hesap oluştur</button></div>';
   h+='<label>Nasıl giriş yapacaksınız?</label><div class="roles"><button type="button" class="role'+(GT.role=="Tüketici"?" on":"")+'" data-r="Tüketici" onclick="gRole(\'Tüketici\')"><b>🧺</b>Tüketici<div class="sub" style="font-size:11px;margin-top:2px">Ürün al</div></button><button type="button" class="role'+(GT.role=="Çiftçi"?" on":"")+'" data-r="Çiftçi" onclick="gRole(\'Çiftçi\')"><b>🌾</b>Çiftçi<div class="sub" style="font-size:11px;margin-top:2px">Ürün sat</div></button></div>';
@@ -192,7 +192,7 @@ function gateDraw(){
   h+='<label for="gemail">E-posta</label><input id="gemail" type="email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="ornek@posta.com">';
   if(isNew)h+='<label for="gun">Kullanıcı adı</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase()" placeholder="örn. ayse_ciftlik"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">3–20 karakter: küçük harf (a-z), rakam ve _ kullanılabilir; boşluk kullanılamaz.</div>';
   h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
-  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir harf ve bir rakam.</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
+  if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 8 karakter; en az bir küçük ve bir büyük harf.</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
   h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 Oturum aç')+'</button>';
   if(!isNew)h+='<div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'forgot\';GT.err=\'\';gateDraw()">Şifremi unuttum</button></div>';
   h+='<div class="sub" style="font-size:11px;margin-top:14px">🔒 Şifreler Supabase Auth tarafından güvenli şekilde yönetilir.</div></div>';
@@ -222,7 +222,7 @@ async function gNew(){
   if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
   if(!unOk(username)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca küçük harf (a-z), rakam ve _ kullanın. Boşluk kullanılamaz.");return}
   if(GT.role=="Çiftçi"&&farm.length<2){gErr("Çiftçi hesabı için çiftlik adı gerekli.");return}
-  if(!pwOk(p1)){gErr("Şifre en az 6 karakter olmalı ve en az bir harf ile bir rakam içermelidir.");return}
+  if(!pwOk(p1)){gErr("Şifre en az 8 karakter olmalı; en az bir küçük ve bir büyük harf içermelidir.");return}
   if(p1!==p2){gErr("Şifreler aynı değil.");return}
   gBusy(true);gErr("");
   try{
@@ -258,7 +258,7 @@ async function gReset(){
 }
 async function gReset2(){
   if(GT.busy)return;var p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value;
-  if(!pwOk(p1)){gErr("Şifre en az 6 karakter olmalı ve en az bir harf ile bir rakam içermelidir.");return}
+  if(!pwOk(p1)){gErr("Şifre en az 8 karakter olmalı; en az bir küçük ve bir büyük harf içermelidir.");return}
   if(p1!==p2){gErr("Şifreler aynı değil.");return}
   gBusy(true);gErr("");
   try{
