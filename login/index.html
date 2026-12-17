@@ -135,7 +135,7 @@ function render(){}
 var AUTH=null,AUTHS=[],UID=null,GT={step:"load",role:"Tüketici",err:"",busy:false,fails:0,until:0,show:false,last:"",rs:null},GATE_ON=true;
 var passwordRecovery=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
-function unOk(u){return /^[\p{L}\d_.]{3,20}$/u.test(u)}
+function unOk(u){return /^[a-z0-9_]{3,20}$/.test(u)}
 function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 function pwOk(p){return p.length>=6&&/\p{L}/u.test(p)&&/\d/.test(p)}
 var gateStarted=false;
@@ -167,7 +167,7 @@ function gateDraw(){var gt=document.getElementById("gate");if(!gt)return;gt.hidd
 
   h+='<label>'+"Nasıl giriş yapacaksınız?"+'</label><div class="roles"><button type="button" class="role'+(GT.role=="Tüketici"?" on":"")+'" data-r="Tüketici" onclick="gRole(\'Tüketici\')"><b>🧺</b>'+"Tüketici"+'<div class="sub" style="font-size:11px;margin-top:2px">'+"Ürün al"+'</div></button><button type="button" class="role'+(GT.role=="Çiftçi"?" on":"")+'" data-r="Çiftçi" onclick="gRole(\'Çiftçi\')"><b>🌾</b>'+"Çiftçi"+'<div class="sub" style="font-size:11px;margin-top:2px">'+"Ürün sat"+'</div></button></div>';
   if(isNew)h+='<label for="gnm">'+"Ad Soyad"+'</label><input id="gnm" autocomplete="name" maxlength="40" placeholder="'+"örn. Ayşe Yılmaz"+'"><div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">'+"Çiftlik adı"+'</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="'+"örn. Yılmaz Çiftliği"+'"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"Müşteriler ilanlarınızda bu adı görür."+'</div></div>';
-  h+='<label for="gun">'+"Kullanıcı adı"+'</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="'+"örn. ayse_ciftlik"+'">'+(isNew?'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"3–20 karakter: harf, rakam, _ ve . kullanılabilir. Diğer kullanıcılar bu adı görür."+'</div>':'');
+  h+='<label for="gun">'+"Kullanıcı adı"+'</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase()" placeholder="'+"örn. ayse_ciftlik"+'">'+(isNew?'<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"3–20 karakter: küçük harf (a-z), rakam ve _ kullanılabilir; boşluk kullanılamaz."+'</div>':'');
   if(!isNew)h+='<div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">'+"Çiftlik adı"+'</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="'+"örn. Yılmaz Çiftliği"+'"></div>';
   h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
   if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">'+"En az 6 karakter."+'</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
@@ -190,7 +190,7 @@ function gateDraw(){
   h+='<label>Nasıl giriş yapacaksınız?</label><div class="roles"><button type="button" class="role'+(GT.role=="Tüketici"?" on":"")+'" data-r="Tüketici" onclick="gRole(\'Tüketici\')"><b>🧺</b>Tüketici<div class="sub" style="font-size:11px;margin-top:2px">Ürün al</div></button><button type="button" class="role'+(GT.role=="Çiftçi"?" on":"")+'" data-r="Çiftçi" onclick="gRole(\'Çiftçi\')"><b>🌾</b>Çiftçi<div class="sub" style="font-size:11px;margin-top:2px">Ürün sat</div></button></div>';
   if(isNew)h+='<label for="gfn">Ad</label><input id="gfn" autocomplete="given-name" maxlength="30" placeholder="Ayşe"><label for="gln">Soyad</label><input id="gln" autocomplete="family-name" maxlength="30" placeholder="Yılmaz"><div id="gfw"'+(GT.role=="Çiftçi"?'':' hidden')+'><label for="gfarm">Çiftlik adı</label><input id="gfarm" autocomplete="organization" maxlength="40" placeholder="Yılmaz Çiftliği"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">Müşteriler ilanlarınızda bu adı görür.</div></div>';
   h+='<label for="gemail">E-posta</label><input id="gemail" type="email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="ornek@posta.com">';
-  if(isNew)h+='<label for="gun">Kullanıcı adı</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="örn. ayse_ciftlik"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">3–20 karakter: harf, rakam, _ ve . kullanılabilir.</div>';
+  if(isNew)h+='<label for="gun">Kullanıcı adı</label><input id="gun" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase()" placeholder="örn. ayse_ciftlik"><div class="sub" style="text-align:left;font-size:12px;margin-top:3px">3–20 karakter: küçük harf (a-z), rakam ve _ kullanılabilir; boşluk kullanılamaz.</div>';
   h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
   if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir harf ve bir rakam.</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
   h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 Oturum aç')+'</button>';
@@ -205,21 +205,24 @@ function gateDraw(){
 function gTab(t){var keep=GT.keep||(GT.keep={});["gemail","gun","gfn","gln","gfarm"].forEach(function(id){var e=document.getElementById(id);if(e)keep[id]=e.value});GT.step=t;GT.err="";gateDraw()}
 function gBusy(b){GT.busy=b;var x=document.getElementById("gbtn");if(x){x.disabled=b;x.classList.toggle("ld",b)}}
 async function gNew(){
-  if(GT.busy)return;var first=document.getElementById("gfn").value.trim(),last=document.getElementById("gln").value.trim(),email=document.getElementById("gemail").value.trim(),username=document.getElementById("gun").value.trim(),p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value,fe=document.getElementById("gfarm"),farm=GT.role=="Çiftçi"&&fe?fe.value.replace(/\s+/g," ").trim().slice(0,40):"";
+  if(GT.busy)return;var first=document.getElementById("gfn").value.trim(),last=document.getElementById("gln").value.trim(),email=document.getElementById("gemail").value.trim(),username=document.getElementById("gun").value.toLowerCase(),p1=document.getElementById("gpw").value,p2=document.getElementById("gpw2").value,fe=document.getElementById("gfarm"),farm=GT.role=="Çiftçi"&&fe?fe.value.replace(/\s+/g," ").trim().slice(0,40):"";
   if(!first||!/\p{L}/u.test(first)||!last||!/\p{L}/u.test(last)){gErr("Lütfen adınızı ve soyadınızı girin.");return}
   if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
-  if(!unOk(username)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca harf, rakam, _ ve . kullanın.");return}
+  if(!unOk(username)){gErr("Kullanıcı adı 3–20 karakter olmalı; yalnızca küçük harf (a-z), rakam ve _ kullanın. Boşluk kullanılamaz.");return}
   if(GT.role=="Çiftçi"&&farm.length<2){gErr("Çiftçi hesabı için çiftlik adı gerekli.");return}
   if(!pwOk(p1)){gErr("Şifre en az 6 karakter olmalı ve en az bir harf ile bir rakam içermelidir.");return}
   if(p1!==p2){gErr("Şifreler aynı değil.");return}
   gBusy(true);gErr("");
   try{
+    var availability=await sb.rpc("username_available",{p_username:username});
+    if(availability.error){gBusy(false);gErr("Kullanıcı adı kontrol edilemedi. Supabase SQL kurulumunu denetleyin.");return}
+    if(availability.data!==true){gBusy(false);gErr("Bu kullanıcı adı kullanımda veya geçersiz.");return}
     var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:window.location.origin+"/login/",data:{first_name:first,last_name:last,full_name:first+" "+last,username:username,role:GT.role,farm:farm}}});
-    if(r.error){gBusy(false);gErr(r.error.message);return}
+    if(r.error){gBusy(false);gErr(/kullanıcı adı|username|duplicate|unique/i.test(r.error.message||"")?"Bu kullanıcı adı kullanımda.":"Hesap oluşturulamadı. E-posta adresini ve Supabase ayarlarını denetleyin.");return}
     GT.last=email;gBusy(false);
     if(!r.data.session||!r.data.user){GT.step="login";GT.err="Hesap oluşturuldu. Giriş yapmadan önce e-posta adresinize gönderilen doğrulama bağlantısını açın.";gateDraw();return}
     AUTH=authFromUser(r.data.user);gateEnter(AUTH.role)
-  }catch(e){gBusy(false);gErr("Hesap oluşturulamadı: "+(e.message||"Supabase bağlantısını kontrol edin."))}
+  }catch(e){gBusy(false);console.error("Hesap oluşturulamadı.",e);gErr("Hesap oluşturulamadı. Bağlantınızı ve Supabase ayarlarını denetleyin.")}
 }
 async function gLogin(){
   if(GT.busy)return;var email=document.getElementById("gemail").value.trim(),password=document.getElementById("gpw").value;

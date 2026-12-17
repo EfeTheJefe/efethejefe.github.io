@@ -424,8 +424,36 @@ function appAuthInit(){sb.auth.getSession().then(function(r){if(r.error){toast("
   if(!r.data.session){location.replace("/login/");return}
   AUTH=authFromUser(r.data.session.user);ROLE=AUTH.role;fm=ROLE;view=fm=="Çiftçi"?"f":"d";render();setTimeout(init,0)
 }).catch(function(e){toast("Oturum kontrol edilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."));location.replace("/login/")})}
+var accountDeleteBusy=false;
+function deleteConfirm(input){var button=document.getElementById("delete-account-button");if(button)button.disabled=!input.checked}
+async function deleteAccount(){
+  if(accountDeleteBusy)return;
+  var checkbox=document.getElementById("delete-confirm");
+  if(!AUTH||!checkbox||!checkbox.checked){toast("Hesabınızı silmek için onay kutusunu işaretleyin.");return}
+  accountDeleteBusy=true;
+  var button=document.getElementById("delete-account-button");
+  if(button){button.disabled=true;button.textContent="Siliniyor…"}
+  try{
+    var result=await sb.functions.invoke("delete-account");
+    if(result.error)throw result.error;
+  }catch(e){
+    console.error("Hesap silme işlemi başarısız oldu.",e);
+    accountDeleteBusy=false;
+    if(button){button.disabled=false;button.textContent="Hesabı kalıcı olarak sil"}
+    toast("Hesap silinemedi. Supabase silme işlevinin kurulu olduğunu ve bağlantınızı denetleyin.");
+    return;
+  }
+  var localCleanupFailed=false;
+  try{["hk_prof","hk_name","hk_auth","hk_keep"].forEach(function(k){localStorage.removeItem(k)})}catch(e){localCleanupFailed=true;console.error("Cihazdaki profil bilgileri temizlenemedi.",e)}
+  toast(localCleanupFailed?"Hesabınız silindi; cihazdaki bazı profil bilgileri temizlenemedi.":"Hesabınız ve profil bilgileriniz silindi.");
+  try{
+    var signedOut=await sb.auth.signOut({scope:"local"});
+    if(signedOut.error)console.error("Oturum kapatılamadı.",signedOut.error);
+  }catch(e){console.error("Oturum kapatılamadı.",e)}
+  setTimeout(function(){location.replace("/login/")},900);
+}
 function gLogout(){sb.auth.signOut().then(function(r){if(r.error){toast("Çıkış yapılamadı: "+r.error.message);return}location.replace("/login/")}).catch(function(e){toast("Çıkış yapılamadı: "+(e.message||"Supabase bağlantısını kontrol edin."))})}
-sb.auth.onAuthStateChange(function(event){if(event==="SIGNED_OUT")location.replace("/login/")});
+sb.auth.onAuthStateChange(function(event){if(event==="SIGNED_OUT"&&!accountDeleteBusy)location.replace("/login/")});
 appAuthInit();
 setTimeout(function(){if(typeof claude==="undefined"||!claude.use)return;claude.use("desktop").then(function(d){if(!d||!d.install||d.fs)return;var box=document.getElementById("dk");var offer=function(st){if(!box)return;box.innerHTML="";var op=st==="installed"&&!!d.install.open;if(st!=="available"&&!op)return;var b=document.createElement("button");b.className="btn o";b.style.padding="6px 10px";b.style.fontSize="12px";b.textContent=op?"💻 Uygulamayı aç":"💻 Bilgisayara yükle";b.onclick=function(){(op?d.install.open():d.install.request()).then(function(){return d.install.state()}).then(offer).catch(function(){})};box.appendChild(b)};d.install.state().then(offer).catch(function(){})}).catch(function(){})},0);
 setTimeout(function(){if(typeof claude!=="undefined"&&claude.use)claude.use("sample").then(function(s){ai=s}).catch(function(){})},0);
@@ -461,6 +489,7 @@ function vmode(){var rl=ROLE=="Çiftçi"?'🌾 '+"Çiftçi":'🧺 '+"Tüketici";
   +(AUTH?'👤 '+"Kullanıcı adı"+': <b>'+esc(AUTH.uname)+'</b><br>':'')
   +"Rol"+': <b>'+rl+'</b><div class="sub" style="margin-top:4px">'+"Rol, oturum açarken seçilir ve oturum boyunca değiştirilemez. Diğer rolü kullanmak için çıkış yapıp o rolle yeniden oturum açın."+'</div>'
   +(AUTH?'<button class="btn o big" style="margin-top:10px;color:var(--bad);border-color:var(--bad)" onclick="gLogout()">🚪 '+"Çıkış yap"+'</button>':'')+'</div>'
+  +(AUTH?'<label class="opt ck" style="margin-top:12px"><input type="checkbox" id="delete-confirm" onchange="deleteConfirm(this)"><span>Hesabımın ve profil bilgilerimin kalıcı olarak silinmesini onaylıyorum.</span></label><button class="btn stop big" id="delete-account-button" style="margin-top:8px" disabled onclick="deleteAccount()">Hesabı kalıcı olarak sil</button>':'')
   +'<h2>'+"Fotoğraf denetimi"+'</h2><div class="sub">'+"Filtre modu, ilan fotoğraflarının doğruluğunu eleştirel gözle denetler."+'</div><button class="btn o big" style="margin-top:8px" onclick="fltMode()">'+(fm=="Filtre"?'← '+"Kendi ekranıma dön"+' ('+rl+')':'🔎 '+"Denetim (Filtre) modunu aç")+'</button>'}
 function vf(){var m=P.filter(mine);return '<h2>Ürünlerim</h2>'+pfHint()+clmBanner()+(m.length?'<div class="grid">'+m.map(function(p){return '<div class="card"><div class="em" style="cursor:pointer" onclick="openP('+p.id+')">'+eh(p)+'</div><div class="in"><h3 style="cursor:pointer" onclick="openP('+p.id+')">'+esc(p.n)+'</h3><div class="sub">Stok: '+p.s+' '+p.u+' · '+tl(p.p)+'</div>'+fvOwn(p)+(p.s<=0?'<span class="tag w">⚠️ Stok bitti, güncelleyin</span>':'')+'<div class="row"><input id="st'+p.id+'" type="number" inputmode="decimal" min="0" value="'+esc(stv[p.id]||"")+'" oninput="stv['+p.id+']=this.value" placeholder="Yeni stok ('+p.u+')" style="flex:1"><button class="btn" onclick="setStock('+p.id+')">Stoğu güncelle</button></div><details style="margin-top:8px"'+(dsOpen==p.id?' open':'')+' ontoggle="dsTog(this,'+p.id+')"><summary style="cursor:pointer;color:var(--pr);font-size:14px;font-weight:600">📝 '+(p.ds?"Açıklamayı düzenle":"Açıklama ekle")+'</summary><textarea id="ds'+p.id+'" maxlength="500" style="margin-top:6px" oninput="dsv['+p.id+']=this.value;dsCnt(this,\'dsc'+p.id+'\')">'+esc(dsv[p.id]!=null?dsv[p.id]:(p.ds||""))+'</textarea><div class="row" style="justify-content:space-between;align-items:center"><span class="sub" id="dsc'+p.id+'">'+(dsv[p.id]!=null?dsv[p.id]:(p.ds||"")).length+'/500</span><button class="btn" onclick="setDesc('+p.id+')">'+"Açıklamayı kaydet"+'</button></div></details><details style="margin-top:6px"'+(csOpen==p.id?' open':'')+' ontoggle="csTg(this,'+p.id+')"><summary style="cursor:pointer;color:var(--pr);font-size:14px;font-weight:600">🕒 '+"Randevu saatleri"+(csHas(p)?' <span class="sub">('+"kısıtlı"+')</span>':'')+'</summary><div class="sub" style="margin-top:4px">'+"Gün seçip müsait olmadığınız saatlere dokunarak kapatın."+'</div><div id="cse'+p.id+'">'+csEd(csSt(p.id),p.id)+'</div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" onclick="setCs('+p.id+')">'+"Saatleri kaydet"+'</button></div></details>'+(lock(p.id)?'<div><span class="tag w" style="margin-top:8px">📅 Randevu var, silinemez</span></div>':'<button class="btn o" style="margin-top:8px'+(cdel==p.id?';color:var(--wa);border-color:var(--wa)':'')+'" onclick="rm('+p.id+')">'+(cdel==p.id?'Emin misiniz? Evet, sil':'İlanı sil')+'</button>')+'</div></div>'}).join("")+'</div>':'<div class="empty">🌱<br>Henüz ürün eklemediniz.<br>“Ürün Ekle” sekmesinden başlayın.</div>')}
 function rm(id){if(lock(id)){cdel=0;toast("Bu ilan için alınmış randevu var, silinemez");render();return}if(cdel!=id){cdel=id;render();setTimeout(function(){if(cdel==id){cdel=0;render()}},4000);return}cdel=0;if(DB){DB.collection("products").doc(String(id)).delete().then(function(){toast("İlan silindi ✓")}).catch(function(e){toast(e&&e.message&&/randevu/.test(e.message)?"Bu ilan için alınmış randevu var, silinemez":"Silinemedi")})}else{P=P.filter(function(p){return p.id!=id});toast("İlan silindi ✓");render()}}
