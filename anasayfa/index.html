@@ -416,7 +416,7 @@ function na(){return orders.filter(function(o){return o.st<3&&(o.items||[]).some
 function myo(){return DB&&me?orders.filter(function(o){return o.buyer===me}):orders}
 function adv(id){var o=orders.filter(function(x){return x.id==id})[0];if(!o)return;if(DB){DB.collection("orders").doc(String(id)).update({st:o.st+1}).catch(function(){toast("Güncellenemedi")})}else{o.st++;render()}}
 function earn(){var t=0,n=0,f=0;orders.forEach(function(o){var s=0,g=0,ok=function(x){return DB?(!!me&&x===me):true};(o.items||[]).forEach(function(i){if(ok(i.o))s+=i.p*i.q});(o.fees||[]).forEach(function(x){if(ok(x.o))g+=x.f});if(s||g){t+=s;f+=g;n++}});return[t,n,f]}
-function init(){if(typeof claude==="undefined"||!claude.use)return;claude.use("user").then(function(u){return u?u.id():null}).catch(function(){return null}).then(function(id){me=id;UID=id;return Promise.all([claude.use("db").catch(function(){return null}),claude.use("assets").catch(function(){return null})])}).then(function(r){AS=r[1];if(!r[0]){gateInit();return}DB=r[0];DB.collection("products").onSnapshot(function(s){P=s.docs.map(function(d){return d.data()});for(var k in cart)if(!P.some(function(x){return x.id==k}))delete cart[k];rs()},function(){});DB.collection("orders").onSnapshot(function(s){orders=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.id-a.id});rs()},function(){});DB.collection("reviews").onSnapshot(function(s){R=s.docs.map(function(d){return d.data()});rr()},function(){});camSub();slocSub();pfSub();fltSub();fbSub();render();gateInit()}).catch(function(){gateInit()})}
+/* (eski claude.ai başlangıcı kaldırıldı; Supabase sürümü aşağıda) */
 var AUTH=null,AUTHS=[],UID=null,GATE_ON=false,gateStarted=true;
 function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
 function gateInit(){}
@@ -1062,6 +1062,48 @@ function fbBlock(pid){var t=pid=="t",c=t?ftS.res:CK[pid];if(!c)return"";var m=t?
   if(!t)h+=fbCur(pid).filter(function(f){return f.note}).sort(function(a,b){return b.ts-a.ts}).slice(0,3).map(function(f){return '<div class="fi '+(f.ok?"":"u")+'"><i></i><span><b>'+esc(f.name||"Kullanıcı")+(f.own?' ('+"ilan sahibi"+')':"")+':</b> '+esc(f.note)+'</span></div>'}).join("");
   return h+'</div>'}
 render();
+
+/* --- Firestore benzeri küçük katman: uygulamanın DB.collection(...) çağrıları Supabase "docs" tablosuna gider --- */
+var HKW={},HKCH=null,HKPOLL=null;
+function hkPing(c){(HKW[c]||[]).slice().forEach(function(f){try{f()}catch(e){}})}
+function hkWatch(sb,c,fn){(HKW[c]=HKW[c]||[]).push(fn);
+  if(!HKCH){try{HKCH=sb.channel("hk-docs").on("postgres_changes",{event:"*",schema:"public",table:"docs"},function(p){var k=(p&&p.new&&p.new.col)||(p&&p.old&&p.old.col);if(k)hkPing(k);else Object.keys(HKW).forEach(hkPing)}).subscribe()}catch(e){HKCH=1}}
+  if(!HKPOLL){HKPOLL=setInterval(function(){if(!document.hidden)Object.keys(HKW).forEach(hkPing)},20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)Object.keys(HKW).forEach(hkPing)})}
+  return function(){HKW[c]=(HKW[c]||[]).filter(function(x){return x!==fn})}}
+function hkId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function hkDB(sb){var T="docs";
+  function chk(r){if(r&&r.error)throw r.error;return r}
+  function snap(rows){return{docs:rows.map(function(r){return{id:r.id,exists:true,data:function(){return r.data}}}),size:rows.length,empty:!rows.length}}
+  function Q(c,o,l){this.col=c;this.ord=o||null;this.lim=l||0}
+  Q.prototype.orderBy=function(f,d){return new Q(this.col,{f:f,d:d=="desc"?-1:1},this.lim)};
+  Q.prototype.limit=function(n){return new Q(this.col,this.ord,n)};
+  Q.prototype._rows=function(){var q=this;return sb.from(T).select("id,data").eq("col",q.col).then(chk).then(function(r){var a=r.data||[];if(q.ord)a.sort(function(x,y){var u=x.data&&x.data[q.ord.f],v=y.data&&y.data[q.ord.f];return(u>v?1:u<v?-1:0)*q.ord.d});if(q.lim)a=a.slice(0,q.lim);return a})};
+  Q.prototype.get=function(){return this._rows().then(snap)};
+  Q.prototype.onSnapshot=function(ok,bad){var q=this,dead=false,t=null,run=function(){q._rows().then(function(a){if(!dead)ok(snap(a))}).catch(function(e){if(!dead&&bad)bad(e)})};run();var off=hkWatch(sb,q.col,function(){clearTimeout(t);t=setTimeout(run,200)});return function(){dead=true;off()}};
+  Q.prototype.doc=function(id){return new D(this.col,id==null?hkId():String(id))};
+  Q.prototype.add=function(d){var id=hkId();return new D(this.col,id).set(d).then(function(){return{id:id}})};
+  function D(c,id){this.col=c;this.id=id}
+  D.prototype.get=function(){var d=this;return sb.from(T).select("id,data").eq("col",d.col).eq("id",d.id).maybeSingle().then(chk).then(function(r){var x=r.data;return{id:d.id,exists:!!x,data:function(){return x?x.data:undefined}}})};
+  D.prototype.onSnapshot=function(ok,bad){var d=this,dead=false,run=function(){d.get().then(function(s){if(!dead)ok(s)}).catch(function(e){if(!dead&&bad)bad(e)})};run();var off=hkWatch(sb,d.col,run);return function(){dead=true;off()}};
+  D.prototype.set=function(v){var d=this;return sb.from(T).upsert({col:d.col,id:d.id,data:v},{onConflict:"col,id"}).then(chk).then(function(){hkPing(d.col)})};
+  D.prototype.update=function(p){var d=this;return sb.rpc("doc_merge",{p_col:d.col,p_id:d.id,p_patch:p}).then(chk).then(function(r){if(!r.data)throw new Error("Kayıt bulunamadı ya da yetkiniz yok");hkPing(d.col)})};
+  D.prototype.delete=function(){var d=this;return sb.from(T).delete().eq("col",d.col).eq("id",d.id).then(chk).then(function(){hkPing(d.col)})};
+  return{collection:function(c){return new Q(c)},doc:function(path){var i=path.lastIndexOf("/");return new D(path.slice(0,i),path.slice(i+1))}}}
+/* fotoğraflar Supabase Storage'daki herkese açık "photos" klasörüne, kullanıcının kendi alt klasörüne yüklenir */
+function hkAS(sb){return{upload:function(b){var t=(b&&b.type)||"image/jpeg",ext=t=="image/png"?"png":t=="image/webp"?"webp":"jpg",path=UID+"/"+hkId()+"."+ext;
+  return sb.storage.from("photos").upload(path,b,{contentType:t,upsert:false}).then(function(r){if(r.error)throw r.error;return{url:sb.storage.from("photos").getPublicUrl(path).data.publicUrl}})}}}
+/* --- uygulama verisi Supabase'den: ilanlar, siparişler, yorumlar, profiller (oturum appAuthInit'te açılır) --- */
+function hkProfile(u){var a=authFromUser(u),un=a.uname.indexOf("@")>=0?"":a.uname;
+  DB.collection("profiles").doc(u.id).get().then(function(d){var old=d.exists?(d.data()||{}):{},want={uid:u.id,uname:old.uname||un,name:old.name||a.name,farm:old.farm||a.farm};if(!myP||!myP.uid){myP=Object.assign({},old,want);PN=String(myP.name||"")}
+    if(!d.exists||old.uname!==want.uname||old.name!==want.name||old.farm!==want.farm)return DB.collection("profiles").doc(u.id).set(Object.assign({},old,want))}).catch(function(){})}
+var HKSTART=false;
+function init(){if(HKSTART)return;HKSTART=true;sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(!s||!s.user){HKSTART=false;return}var u=s.user;me=UID=u.id;if(!AUTH)AUTH=authFromUser(u);
+    DB=hkDB(sb);AS=hkAS(sb);hkProfile(u);
+    DB.collection("products").onSnapshot(function(s){P=s.docs.map(function(d){return d.data()});for(var k in cart)if(!P.some(function(x){return x.id==k}))delete cart[k];rs()},function(){toast("İlanlar yüklenemedi; Supabase kurulumunu (SQL) kontrol edin")});
+    DB.collection("orders").onSnapshot(function(s){orders=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.id-a.id});rs()},function(){});
+    DB.collection("reviews").onSnapshot(function(s){R=s.docs.map(function(d){return d.data()});rr()},function(){});
+    camSub();slocSub();pfSub();fltSub();fbSub();render()}).catch(function(){toast("Veriler yüklenemedi; sayfayı yenileyin")})}
+
 </script>
 </body>
 </html>
