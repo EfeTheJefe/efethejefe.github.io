@@ -156,6 +156,10 @@ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",functio
 lkApply();
 var P=[];
 var cats=["Tümü","Sebze","Meyve","Bal","Koli"],cat="Tümü",q="",view="d",cart={},orders=[],dl="Çiftçiden hazır kasa alma",fm="Tüketici",nid=7;
+var routeView=(new URLSearchParams(location.search).get("view")||"").toLowerCase();
+if(!routeView){var parts=decodeURIComponent(location.pathname).split("/").filter(Boolean);routeView=(parts[parts.length-1]||"").toLowerCase()}
+var routeViews={kesfet:"d",keşfet:"d",harita:"k",sepet:"c",siparisler:"o","siparişler":"o",sina:"t","sına":"t",profil:"m",urunlerim:"f","ürünlerim":"f","urun-ekle":"a","ürün-ekle":"a","urun ekle":"a","ürün ekle":"a",kazanc:"g","kazanç":"g",kamera:"x",denetim:"q"};
+function applyRoute(){if(!routeView)return false;if(routeView=="denetim"){fm="Filtre";view="q";return true}if(routeView=="siparisler"||routeView=="siparişler"){fm=ROLE;view=ROLE=="Çiftçi"?"i":"o";return true}var v=routeViews[routeView];if(v){fm=ROLE;view=v;return true}return false}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tl(n){return n.toLocaleString(LC())+" ₺"}
 var photo="",DB=null,AS=null,me=null,cdel=0;
@@ -422,7 +426,7 @@ function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_na
 function gateInit(){}
 function appAuthInit(){sb.auth.getSession().then(function(r){if(r.error){toast("Oturum kontrol edilemedi: "+r.error.message);location.replace("/login/");return}
   if(!r.data.session){location.replace("/login/");return}
-  AUTH=authFromUser(r.data.session.user);ROLE=AUTH.role;fm=ROLE;view=fm=="Çiftçi"?"f":"d";render();setTimeout(init,0)
+  AUTH=authFromUser(r.data.session.user);ROLE=AUTH.role;if(!applyRoute()){fm=ROLE;view=ROLE=="Çiftçi"?"f":"d"}render();setTimeout(init,0)
 }).catch(function(e){toast("Oturum kontrol edilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."));location.replace("/login/")})}
 var accountDeleteBusy=false;
 function deleteConfirm(input){var button=document.getElementById("delete-account-button");if(button)button.disabled=!input.checked}
@@ -467,7 +471,8 @@ function ct(){var t=0;for(var k in cart){var p=P.filter(function(x){return x.id=
 function add(id,d){var pp=P.filter(function(x){return x.id==id})[0];if(d>0&&pp&&typeof pp.s==="number"&&(cart[id]||0)+d>pp.s){toast("Stokta en fazla "+pp.s+" "+(pp.u||"kg")+" var");return}cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()}
 function go(v){view=v;render()}
 function nav(){var t=fm=="Filtre"?[["q","🔎","Denetim"],["t","🧪","Sına"],["m","👤","Profil"]]:fm=="Tüketici"?[["d","🔍","Keşfet"],["k","🗺️","Harita"],["c","🛒","Sepet"],["o","📦","Siparişler"],["t","🧪","Sına"],["m","👤","Profil"]]:[["f","🌱","Ürünlerim"],["a","➕","Ürün Ekle"],["i","📥","Siparişler"],["g","💰","Kazanç"],["x","📹","Kamera"],["m","👤","Profil"]];
-return t.map(function(x){return '<button class="'+(view==x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+(x[0]=="c"&&cn()?'<span class="badge">'+cn()+'</span>':x[0]=="i"&&np()?'<span class="badge">'+np()+'</span>':x[0]=="f"&&ns()?'<span class="badge">'+ns()+'</span>':x[0]=="x"&&CAM.on?'<span class="badge">●</span>':"")+'</button>'}).join("")}
+return t.map(function(x){var slug={d:"kesfet",k:"harita",c:"sepet",o:"siparisler",i:"siparisler",t:"sina",m:"profil",f:"urunlerim",a:"urun-ekle",g:"kazanc",x:"kamera",q:"denetim"}[x[0]];
+return '<button class="'+(view==x[0]?"on":"")+'" onclick="location.href=\'/anasayfa/?view='+slug+'\'"><b>'+x[1]+'</b>'+x[2]+(x[0]=="c"&&cn()?'<span class="badge">'+cn()+'</span>':x[0]=="i"&&np()?'<span class="badge">'+np()+'</span>':x[0]=="f"&&ns()?'<span class="badge">'+ns()+'</span>':x[0]=="x"&&CAM.on?'<span class="badge">●</span>':"")+'</button>'}).join("")}
 function card(p,full){var c=cart[p.id]||0;
 return '<div class="card"><div class="em" style="cursor:pointer" onclick="openP('+p.id+')">'+eh(p)+'</div><div class="in"><h3 style="cursor:pointer" onclick="openP('+p.id+')">'+esc(p.n)+'</h3><div class="sub"><button class="lk" onclick="openU('+p.id+')">'+esc(fnm(p))+'</button> · '+esc(p.v)+'</div>'+(p.ds&&!full?'<div class="sub" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0;color:var(--tx);cursor:pointer" onclick="openP('+p.id+')">'+esc(p.ds)+'</div>':'')+'<span class="tag">🌿 '+esc(p.h)+'</span>'+(p.d?'<span class="tag w">Kusurlu ama lezzetli</span>':"")+rt(p.id)+stk(p)+dtag(p)+fvTag(p)+(typeof p.kp==="number"?'<span class="tag">📦 Hazır kasa: '+(p.kp?tl(p.kp):"ücretsiz")+'</span>':"")+'<div class="row"><span class="pr">'+tl(p.p)+'<span class="sub">/'+p.u+'</span></span><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">'+(safeImg(p.img)?'<button class="btn o" onclick="sinaP('+p.id+')" title="'+"Bu ilanın fotoğrafını sına"+'">🧪 '+"Sına"+'</button>':'')+(p.s<=0?'<span class="tag w">Tükendi</span>':c?'<div class="qty"><button onclick="add('+p.id+',-1)">−</button><b>'+c+'</b><button onclick="add('+p.id+',1)">+</button></div>':'<button class="btn" onclick="add('+p.id+',1)">Sepete ekle</button>')+'</div></div></div></div>'}
 function sinaP(id){view="t";ftPickL(id);var m=document.getElementById("main");if(m)m.scrollTop=0}
