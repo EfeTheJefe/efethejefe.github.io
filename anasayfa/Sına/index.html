@@ -1110,5 +1110,57 @@ function init(){if(HKSTART)return;HKSTART=true;sb.auth.getSession().then(functio
     camSub();slocSub();pfSub();fltSub();fbSub();render()}).catch(function(){toast("Veriler yüklenemedi; sayfayı yenileyin")})}
 
 </script>
+<script>
+<input type="file" id="kameraInput" accept="image/*" capture="environment" />
+<button id="uploadBtn" type="button">Fotoğrafı Yükle</button>
+<p id="uploadStatus"></p>
+<img id="uploadedPreview" style="max-width: 100%; display: none;" alt="Yüklenen fotoğraf" />
+
+<script>
+  const WORKER_URL = "hasatkoprusu-signer.efe-eryigit-formal.workers.dev"; // e.g., https://workers.dev
+
+  document.getElementById("uploadBtn").addEventListener("click", async () => {
+    const input = document.getElementById("kameraInput");
+    const status = document.getElementById("uploadStatus");
+    const preview = document.getElementById("uploadedPreview");
+    const file = input.files[0];
+
+    if (!file) {
+      status.textContent = "Lütfen önce bir fotoğraf çekin veya seçin.";
+      return;
+    }
+
+    status.textContent = "Yükleme hazırlanıyor...";
+
+    try {
+      // 1. Request a 5-minute presigned URL from your Worker
+      const signRes = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileType: file.type }),
+      });
+
+      if (!signRes.ok) throw new Error("Yükleme izni alınamadı.");
+      const { uploadUrl, publicUrl } = await signRes.json();
+
+      // 2. Upload the photo directly to Cloudflare R2
+      status.textContent = "Fotoğraf yükleniyor...";
+      const uploadRes = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+
+      if (!uploadRes.ok) throw new Error("Depolama alanına yükleme başarısız.");
+
+      // 3. Show the uploaded photo from photos.hasatkoprusu.com
+      status.textContent = "Yükleme tamamlandı!";
+      preview.src = publicUrl;
+      preview.style.display = "block";
+    } catch (err) {
+      status.textContent = `Hata: ${err.message}`;
+    }
+  });
+</script>
 </body>
 </html>
