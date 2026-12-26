@@ -134,6 +134,7 @@ function render(){}
 /* --- Supabase Auth state and form validation --- */
 var AUTH=null,AUTHS=[],UID=null,GT={step:"load",role:"Tüketici",err:"",busy:false,fails:0,until:0,show:false,last:"",rs:null},GATE_ON=true;
 var passwordRecovery=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+if(passwordRecovery)location.replace("/reset-password/"+location.search+location.hash);
 function authFromUser(user){var m=user.user_metadata||{},first=String(m.first_name||""),last=String(m.last_name||"");return{id:user.id,aid:user.id,email:String(user.email||""),uname:String(m.username||user.email||""),name:String(m.full_name||[first,last].filter(Boolean).join(" ")),role:m.role=="Çiftçi"?"Çiftçi":"Tüketici",farm:String(m.farm||"")}}
 function unOk(u){return /^[a-z0-9_]{3,20}$/.test(u)}
 function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
@@ -239,7 +240,7 @@ async function gReset(){
   var email=document.getElementById("gfu").value.trim();if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
   gBusy(true);gErr("");
   try{
-    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/login/"});
+    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/reset-password/"});
     gBusy(false);if(r.error){gErr(r.error.message);return}
     GT.last=email;GT.step="login";GT.err="";gateDraw();toast("E-posta gönderildiyse şifre sıfırlama bağlantısı yakında ulaşır.")
   }catch(e){gBusy(false);gErr("Sıfırlama e-postası gönderilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."))}
