@@ -161,9 +161,20 @@ if(!routeView){var parts=decodeURIComponent(location.pathname).split("/").filter
 var routeViews={kesfet:"d",keşfet:"d",harita:"k",sepet:"c",siparisler:"o","siparişler":"o",sina:"t","sına":"t",profil:"m",urunlerim:"f","ürünlerim":"f","urun-ekle":"a","ürün-ekle":"a","urun ekle":"a","ürün ekle":"a",kazanc:"g","kazanç":"g",kamera:"x",denetim:"q"};
 function applyRoute(){if(!routeView)return false;if(routeView=="denetim"){fm="Filtre";view="q";return true}if(routeView=="siparisler"||routeView=="siparişler"){fm=ROLE;view=ROLE=="Çiftçi"?"i":"o";return true}var v=routeViews[routeView];if(v){fm=ROLE;view=v;return true}return false}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function cartRestore(){try{var saved=JSON.parse(localStorage.getItem("hk_cart")||"{}");if(!saved||typeof saved!="object"||Array.isArray(saved))return{};var restored={};Object.keys(saved).forEach(function(id){var qty=Number(saved[id]);if(isFinite(qty)&&qty>0)restored[id]=qty});return restored}catch(e){return{}}}
-function cartPersist(){try{localStorage.setItem("hk_cart",JSON.stringify(cart))}catch(e){}}
-cart=cartRestore();
+function cartClean(value){if(!value||typeof value!="object"||Array.isArray(value))return{};var clean={};Object.keys(value).forEach(function(id){var qty=Number(value[id]);if(isFinite(qty)&&qty>0)clean[id]=qty});return clean}
+function cartRestore(uid){try{var raw=localStorage.getItem("hk_cart_"+uid),saved;if(raw){saved=JSON.parse(raw);return{items:cartClean(saved.items||saved),updated_at:Number(saved.updated_at)||0}}raw=localStorage.getItem("hk_cart");if(raw){saved=JSON.parse(raw);return{items:cartClean(saved.items||saved),updated_at:Date.now()}}}catch(e){}return{items:{},updated_at:0}}
+var CART_READY=false,CART_STATE="",CART_REMOTE=null,CART_UPDATED=0,CART_TIMER=0,CART_QUEUE=Promise.resolve(),CART_FAILED="";
+function cartPersist(){var data=JSON.stringify(cart);if(data!==CART_STATE){CART_STATE=data;CART_UPDATED=Date.now();CART_FAILED=""}if(me)try{localStorage.setItem("hk_cart_"+me,JSON.stringify({items:cart,updated_at:CART_UPDATED}));localStorage.removeItem("hk_cart")}catch(e){}
+  if(!DB||!me||!CART_READY||data===CART_REMOTE||data===CART_FAILED||(CART_REMOTE===null&&data=="{}"))return;
+  clearTimeout(CART_TIMER);CART_TIMER=setTimeout(function(){var saved=JSON.stringify(cart);if(saved===CART_REMOTE||saved===CART_FAILED)return;var items=JSON.parse(saved),updated=CART_UPDATED,userId=me,db=DB;
+    CART_QUEUE=CART_QUEUE.then(function(){return db.collection("carts").doc(userId).set({uid:userId,items:items,updated_at:updated}).then(function(){CART_REMOTE=saved})}).catch(function(e){CART_FAILED=saved;console.error("Sepet Supabase'e kaydedilemedi.",e);toast("Sepet Supabase'e kaydedilemedi; bağlantınızı kontrol edin.")})
+  },250)}
+function cartLoadRemote(){var cached=cartRestore(me);cart=cached.items;CART_STATE=JSON.stringify(cart);CART_UPDATED=cached.updated_at;
+  DB.collection("carts").doc(me).get().then(function(s){var remote=s.exists?s.data()||{}:null;
+    if(remote){var items=cartClean(remote.items),updated=Number(remote.updated_at)||0;CART_REMOTE=JSON.stringify(items);if(updated>=CART_UPDATED){cart=items;CART_STATE=JSON.stringify(cart);CART_UPDATED=updated}}
+    else{CART_REMOTE=null;if(Object.keys(cart).length)CART_UPDATED=CART_UPDATED||Date.now()}
+    CART_READY=true;cartPersist();render()
+  }).catch(function(e){CART_READY=true;CART_REMOTE=JSON.stringify(cart);console.error("Sepet Supabase'den yüklenemedi.",e);toast("Sepet Supabase'den yüklenemedi; cihazdaki sepet gösteriliyor.");render()})}
 function tl(n){return n.toLocaleString(LC())+" ₺"}
 var photo="",DB=null,AS=null,me=null,cdel=0;
 function mine(p){return DB?(!!me&&p.owner===me):!!p.mine}
@@ -471,7 +482,7 @@ function clr(){photo="";pblob=null;est=null;pfv=null;document.getElementById("ph
 function toast(t){var x=document.getElementById("toast");x.textContent=T(t);x.className="toast s";setTimeout(function(){x.className="toast"},1600)}
 function cn(){var c=0;for(var k in cart)c+=cart[k];return c}
 function ct(){var t=0;for(var k in cart){var p=P.filter(function(x){return x.id==k})[0];t+=p.p*cart[k]}return t}
-function add(id,d){var pp=P.filter(function(x){return x.id==id})[0];if(d>0&&pp&&typeof pp.s==="number"&&(cart[id]||0)+d>pp.s){toast("Stokta en fazla "+pp.s+" "+(pp.u||"kg")+" var");return}cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()}
+function add(id,d){if(DB&&me&&!CART_READY){toast("Sepet yükleniyor; lütfen tekrar deneyin.");return}var pp=P.filter(function(x){return x.id==id})[0];if(d>0&&pp&&typeof pp.s==="number"&&(cart[id]||0)+d>pp.s){toast("Stokta en fazla "+pp.s+" "+(pp.u||"kg")+" var");return}cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];render()}
 function go(v){view=v;render()}
 function nav(){var t=fm=="Filtre"?[["q","🔎","Denetim"],["t","🧪","Sına"],["m","👤","Profil"]]:fm=="Tüketici"?[["d","🔍","Keşfet"],["k","🗺️","Harita"],["c","🛒","Sepet"],["o","📦","Siparişler"],["t","🧪","Sına"],["m","👤","Profil"]]:[["f","🌱","Ürünlerim"],["a","➕","Ürün Ekle"],["i","📥","Siparişler"],["g","💰","Kazanç"],["x","📹","Kamera"],["m","👤","Profil"]];
 return t.map(function(x){var slug={d:"kesfet",k:"harita",c:"sepet",o:"siparisler",i:"siparisler",t:"sina",m:"profil",f:"urunlerim",a:"urun-ekle",g:"kazanc",x:"kamera",q:"denetim"}[x[0]];
@@ -1106,7 +1117,7 @@ function hkProfile(u){var a=authFromUser(u),un=a.uname.indexOf("@")>=0?"":a.unam
     if(!d.exists||old.uname!==want.uname||old.name!==want.name||old.farm!==want.farm)return DB.collection("profiles").doc(u.id).set(Object.assign({},old,want))}).catch(function(){})}
 var HKSTART=false;
 function init(){if(HKSTART)return;HKSTART=true;sb.auth.getSession().then(function(r){var s=r&&r.data&&r.data.session;if(!s||!s.user){HKSTART=false;return}var u=s.user;me=UID=u.id;if(!AUTH)AUTH=authFromUser(u);
-    DB=hkDB(sb);AS=hkAS(sb);hkProfile(u);
+    DB=hkDB(sb);AS=hkAS(sb);cartLoadRemote();hkProfile(u);
     DB.collection("products").onSnapshot(function(s){P=s.docs.map(function(d){return d.data()});for(var k in cart)if(!P.some(function(x){return x.id==k}))delete cart[k];rs()},function(){toast("İlanlar yüklenemedi; Supabase kurulumunu (SQL) kontrol edin")});
     DB.collection("orders").onSnapshot(function(s){orders=s.docs.map(function(d){return d.data()}).sort(function(a,b){return b.id-a.id});rs()},function(){});
     DB.collection("reviews").onSnapshot(function(s){R=s.docs.map(function(d){return d.data()});rr()},function(){});
