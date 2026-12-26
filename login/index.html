@@ -240,7 +240,7 @@ async function gReset(){
   var email=document.getElementById("gfu").value.trim();if(!emailOk(email)){gErr("Geçerli bir e-posta adresi girin.");return}
   gBusy(true);gErr("");
   try{
-    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/reset-password/"});
+    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://hasatkoprusu.com/reset-password/"});
     gBusy(false);if(r.error){gErr(r.error.message);return}
     GT.last=email;GT.step="login";GT.err="";gateDraw();toast("E-posta gönderildiyse şifre sıfırlama bağlantısı yakında ulaşır.")
   }catch(e){gBusy(false);gErr("Sıfırlama e-postası gönderilemedi: "+(e.message||"Supabase bağlantısını kontrol edin."))}
