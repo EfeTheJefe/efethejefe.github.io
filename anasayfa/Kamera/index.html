@@ -555,6 +555,7 @@ function L3(a){return a}
 var CAMOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature("camera"));
 var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,skipSame:true,n:0,sig:null,msg:"",vfile:null,pfiles:[],run:0};
 var CAM_WORKER_URL="https://hasatkoprusu-signer.efe-eryigit-formal.workers.dev";
+var CAM_SCORER_URL="https://hasatkoprusu-scorer.efe-eryigit-formal.workers.dev";
 var camV=document.createElement("video");camV.muted=true;camV.playsInline=true;camV.setAttribute("playsinline","");camV.style.cssText="width:100%;max-height:260px;display:block;background:#000;object-fit:contain";
 var IVS=[[5,"5 sn"],[10,"10 sn"],[30,"30 sn"],[60,"1 dk"],[300,"5 dk"],[900,"15 dk"]];
 
@@ -571,20 +572,30 @@ async function camShot(el,label,ts){var f=await camFrame(el);if(!f)return null;C
   var s={id:CAM.n,ts:ts||Date.now(),label:label||"",blob:f.blob,sig:f.sig,url:URL.createObjectURL(f.blob),st:"new",r:null,err:""};
   CAM.shots.unshift(s);while(CAM.shots.length>30){URL.revokeObjectURL(CAM.shots.pop().url)}camDraw();return s}
 
-/* --- Kareleri yerel dosya metadata bilgileriyle incele; görüntü servise gönderilmez. --- */
+/* --- Özgün fotoğrafları metadata Worker'ında incele; video/live kareleri yerelde tut. --- */
 async function camAnalyze(s,file){if(!s)return;
-  if(CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
+  s.originalFile=file||null;
+  if(!file&&CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
   if(CAM.busy){s.st="skip";camDraw();return}
   CAM.busy=true;s.st="busy";camDraw();
-  try{s.originalFile=file||null;var m=file?await fltMeta(file):null;
+  try{var m=file?await fltMeta(file):null;
     s.metadata=m;
-    s.r={source:file?"file":CAM.src,metaAvailable:!!m,hasExif:!!(m&&m.hasExif),camera:m&&m.camera||"",edit:m&&m.edit||"",markers:m&&m.markers||[],c2pa:!!(m&&m.c2pa),png:!!(m&&m.png)};
+    s.r={source:file?"file":CAM.src,metaAvailable:!!m,hasExif:!!(m&&m.hasExif),camera:m&&m.camera||"",edit:m&&m.edit||"",markers:m&&m.markers||[],c2pa:!!(m&&m.c2pa),png:!!(m&&m.png),workerScore:null,workerVerdict:"",workerReason:"",workerMetadata:null};
+    if(file){
+      var checked=await camWorkerUploadAndScore(file),a=checked.analysis,wm=a.metadata;
+      s.workerPublicUrl=checked.publicUrl;s.objectKey=checked.objectKey;
+      s.r.workerScore=a.legitnessScore;
+      s.r.workerVerdict=a.verdict;
+      s.r.workerReason=String(a.reason||"").slice(0,300);
+      s.r.workerMetadata=wm;
+      if(wm){s.r.camera=wm.camera||s.r.camera;s.r.edit=wm.software||s.r.edit}
+    }
     CAM.sig=s.sig;s.st="done";camLog(s)
   }catch(e){s.st="err";s.err=String((e&&e.message)||"Metadata okunamadı.").slice(0,120)}
   CAM.busy=false;camDraw()}
 
-/* --- kayıt geçmişi: yalnızca sonuçlar, kişiye özel alanda (görüntü saklanmaz) --- */
-function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,source:r.source,metaAvailable:r.metaAvailable,hasExif:r.hasExif,camera:r.camera,edit:r.edit,markers:r.markers,c2pa:r.c2pa,png:r.png}).catch(function(){})}
+/* --- kayıt geçmişi: yalnızca metadata sonuçları kişiye özel alanda tutulur --- */
+function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,source:r.source,metaAvailable:r.metaAvailable,hasExif:r.hasExif,camera:r.camera,edit:r.edit,markers:r.markers,c2pa:r.c2pa,png:r.png,workerScore:r.workerScore,workerVerdict:r.workerVerdict,workerReason:r.workerReason,workerMetadata:r.workerMetadata}).catch(function(){})}
 function camSub(){if(!DB||!me)return;try{DB.collection("data/users/"+UID).orderBy("ts","desc").limit(30).onSnapshot(function(s){CAM.log=s.docs.map(function(d){return d.data()}).filter(function(x){return x&&x.kind=="cam"});camDraw()},function(){})}catch(e){}}
 
 /* --- kaynaklar: canlı kamera, video dosyası, fotoğraf klasörü --- */
@@ -673,8 +684,8 @@ async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){re
     try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s,fs[i])}catch(e){}finally{URL.revokeObjectURL(url)}}
   if(CAM.run==run)camStop(k+" fotoğrafın metadata bilgisi incelendi.")}
 
-/* --- Kareyi R2'ye yükle ve ilan için aynı görseli kullan --- */
-async function camWorkerUpload(file){
+/* --- Özgün fotoğrafı R2'ye yükle ve scorer Worker'dan metadata puanı al --- */
+async function camWorkerUploadAndScore(file){
   if(!file||!/^image\//i.test(file.type))throw new Error("Worker'a yüklemek için MIME türü belirli bir fotoğraf seçin.");
   var signRes=await fetch(CAM_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileType:file.type})});
   if(!signRes.ok)throw new Error("Worker yükleme izni vermedi (HTTP "+signRes.status+").");
@@ -684,16 +695,26 @@ async function camWorkerUpload(file){
   var uploadUrl,publicUrl;
   try{uploadUrl=new URL(signed.uploadUrl);publicUrl=new URL(signed.publicUrl)}catch(e){throw new Error("Worker yanıtındaki URL'ler geçersiz.")}
   if(uploadUrl.protocol!="https:"||!uploadUrl.hostname.endsWith(".r2.cloudflarestorage.com")||publicUrl.protocol!="https:")throw new Error("Worker güvenli olmayan bir upload veya public URL döndürdü.");
+  var objectKey;
+  try{objectKey=decodeURIComponent(publicUrl.pathname.replace(/^\/+/,""))}catch(e){throw new Error("Worker public URL yolundan object key okunamadı.")}
+  if(!objectKey.startsWith("kamera/"))throw new Error("Worker object key'i scorer'ın kamera/ alanı dışında.");
   var uploadRes;
   try{uploadRes=await fetch(uploadUrl.href,{method:"PUT",headers:{"Content-Type":file.type},body:file})}
   catch(e){throw new Error("R2 yüklemesi başlatılamadı; bağlantıyı ve bucket CORS ayarlarını kontrol edin. "+((e&&e.message)||""))}
   if(!uploadRes.ok)throw new Error("R2 yüklemesi başarısız (HTTP "+uploadRes.status+").");
-  return publicUrl.href
+  var scoreRes;
+  try{scoreRes=await fetch(CAM_SCORER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objectKey:objectKey})})}
+  catch(e){throw new Error("Metadata scorer'a ulaşılamadı. "+((e&&e.message)||""))}
+  if(!scoreRes.ok){var msg="";try{var err=await scoreRes.json();msg=String(err.error||"")}catch(e){}
+    throw new Error("Metadata scorer başarısız (HTTP "+scoreRes.status+")"+(msg?": "+msg:"")+".")}
+  var analysis;
+  try{analysis=await scoreRes.json()}catch(e){throw new Error("Metadata scorer geçerli JSON yanıtı döndürmedi.")}
+  if(!analysis||typeof analysis.legitnessScore!="number"||!isFinite(analysis.legitnessScore)||typeof analysis.verdict!="string"||!analysis.metadata||typeof analysis.metadata!="object")throw new Error("Metadata scorer yanıtı beklenen alanları içermiyor.");
+  return{publicUrl:publicUrl.href,objectKey:objectKey,analysis:analysis}
 }
 function camUse(id){var s=camFind(id);if(!s)return;
-  if(s.originalFile){CAM.msg="Fotoğraf R2'ye yükleniyor…";camDraw();
-    camWorkerUpload(s.originalFile).then(function(url){photo=url;pblob=s.originalFile;est=null;fltFromCam(s);CAM.msg="";view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf R2'ye yüklendi ✓")})
-      .catch(function(e){CAM.msg=String((e&&e.message)||"R2 yüklemesi başarısız.");camDraw();toast(CAM.msg)});
+  if(s.originalFile){if(!s.workerPublicUrl||!s.r||typeof s.r.workerScore!="number"){toast("Worker incelemesi tamamlanmadan bu fotoğraf kullanılamaz.");return}
+    photo=s.workerPublicUrl;pblob=s.originalFile;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Worker incelemesinden geçen fotoğraf eklendi ✓");
     return
   }
   camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
@@ -702,7 +723,7 @@ function camUse(id){var s=camFind(id);if(!s)return;
 
 /* --- görünüm --- */
 function camDevOpts(){return '<option value="">'+"Varsayılan (arka kamera)"+'</option>'+CAM.devs.map(function(d){return '<option value="'+esc(d.id)+'"'+(d.id==CAM.dev?" selected":"")+'>'+esc(d.label)+'</option>'}).join("")}
-function vx(){var h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Fotoğraflar cihazda, dosyanın metadata bilgileriyle incelenir. Kamera bilgisi, düzenleme yazılımı ve üretici işaretleri gösterilir; metadata tek başına fotoğrafın gerçekliğini kanıtlamaz. Canlı kamera ve videodan alınan karelerde gömülü fotoğraf metadata bilgisi bulunmaz."+'</div>';
+function vx(){var h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Özgün fotoğraf dosyaları metadata Worker puanlaması için R2'ye yüklenir ve Worker tarafından incelenir. Kamera bilgisi, düzenleme yazılımı ve üretici işaretleri gösterilir; puan fotoğrafın gerçekliğini kanıtlamaz ve metadata eksikliği sahte olduğunu göstermez. Canlı kamera ve videodan alınan karelerde özgün fotoğraf metadata bilgisi bulunmaz; bu kareler Worker'a gönderilmez."+'</div>';
   h+='<label>'+"Kaynak"+'</label><div class="seg">'+[["live","Canlı kamera"],["video","Video"],["photos","Fotoğraflar"]].map(function(x){return '<button class="'+(CAM.src==x[0]?"on":"")+'"'+(CAM.on?" disabled":"")+' onclick="camSrc(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>';
   if(CAM.src=="live")h+=CAMOK?'<label for="cdev">'+"Kamera"+'</label><select id="cdev" onchange="camDev(this.value)">'+camDevOpts()+'</select><div class="sub" style="margin-top:4px">'+"Bağlı tüm kameralar (telefon, web kamerası, USB) ilk izinden sonra listelenir."+'</div>':'<div class="opt" style="margin-top:8px;display:block">'+"Bu görünüm canlı kameraya izin vermiyor. Video ya da Fotoğraflar kaynağını kullanın. Sayfa kendi sitenizde açıldığında canlı kamera çalışır."+'</div>';
   if(CAM.src=="video")h+='<label for="cvf">'+"Video dosyası (herhangi bir kameradan)"+'</label><input type="file" id="cvf" accept="video/*" onchange="camVf(this)"'+(CAM.on?" disabled":"")+'>'+(CAM.vfile?'<div class="sub" style="margin-top:4px">'+"Seçilen: "+esc(CAM.vfile.name)+'</div>':"");
@@ -715,7 +736,7 @@ function camPrev(){var p=document.getElementById("camPrev");if(!p)return;
   if(CAM.on&&CAM.src!="photos"){if(camV.parentNode!==p){p.innerHTML="";p.appendChild(camV);if(CAM.src=="live")camV.play().catch(function(){})}return}
   var last=CAM.shots[0];if(last){var im=p.querySelector("img");if(!im){p.innerHTML="";im=document.createElement("img");im.alt="Son kare";p.appendChild(im)}if(im.getAttribute("src")!==last.url)im.src=last.url}
   else p.textContent="Önizleme burada görünür"}
-function camTag(s){var m={"new":["","Hazır"],busy:["w","Metadata okunuyor…"],done:["","Metadata incelendi"],same:["w","Görüntü değişmedi, atlandı"],skip:["w","Önceki inceleme sürüyor, atlandı"],err:["b","Metadata okunamadı"]}[s.st]||["",""];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
+function camTag(s){var m={"new":["","Hazır"],busy:["w","Worker metadata incelemesi sürüyor…"],done:["","Metadata incelendi"],same:["w","Görüntü değişmedi, atlandı"],skip:["w","Önceki inceleme sürüyor, atlandı"],err:["b","Worker/metadata incelemesi başarısız"]}[s.st]||["",""];if(s.st=="done"&&s.r&&typeof s.r.workerScore=="number")m=["","Worker puanladı"];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
 function camMetaChips(r){var h="";
   if(!r.metaAvailable)h+='<span class="tag w">'+"Kaynak dosyanın metadata bilgisi yok"+'</span>';
   else if(r.camera)h+='<span class="tag">EXIF kamera: '+esc(r.camera)+'</span>';
@@ -724,6 +745,12 @@ function camMetaChips(r){var h="";
   if(r.markers&&r.markers.length)h+='<span class="tag b">'+"Metadata üretici işareti: "+esc(r.markers.join(", "))+'</span>';
   if(r.edit)h+='<span class="tag w">'+"Düzenleme yazılımı metadata bilgisi: "+esc(r.edit)+'</span>';
   if(r.c2pa)h+='<span class="tag">'+"C2PA içerik bilgisi var"+'</span>';
+  if(typeof r.workerScore=="number"){var v=r.workerVerdict=="authentic"?"Metadata tutarlı":r.workerVerdict=="suspicious"?"Metadata sınırlı/şüpheli":r.workerVerdict=="rejected"?"Metadata puanı düşük":r.workerVerdict;
+    h+='<span class="tag '+(r.workerVerdict=="authentic"?"":r.workerVerdict=="suspicious"?"w":"b")+'">Worker metadata puanı: '+r.workerScore+'/100 · '+esc(v)+'</span>'}
+  var wm=r.workerMetadata||{};
+  if(wm.format&&wm.format!="unknown")h+='<span class="tag">Worker biçimi: '+esc(wm.format)+'</span>';
+  if(wm.dateTaken)h+='<span class="tag">Worker çekim tarihi: '+esc(wm.dateTaken)+'</span>';
+  if(wm.hasExposureData)h+='<span class="tag">EXIF pozlama verisi var</span>';
   return h}
 function camMetaExplain(r){var a=[];
   if(!r.metaAvailable)a.push("Bu kare özgün fotoğraf dosyasından gelmediği için gömülü fotoğraf metadata bilgisi incelenemedi.");
@@ -733,13 +760,16 @@ function camMetaExplain(r){var a=[];
   if(r.edit)a.push("Dosyada düzenleme yazılımı bilgisi bulundu.");
   if(r.c2pa)a.push("C2PA içerik kimlik bilgisi mevcut; bu tek başına kaynağı doğrulamaz.");
   if(r.metaAvailable&&r.hasExif&&r.camera&&!r.markers.length&&!r.edit&&!r.c2pa)a.push("Kamera bilgisi EXIF içinde mevcut. Metadata değiştirilebilir veya başka dosyaya eklenebilir; bu kesin doğrulama değildir.");
+  if(r.workerReason)a.push("Worker: "+r.workerReason);
+  if(typeof r.workerScore=="number")a.push("Worker puanı yalnızca metadata ipuçlarına dayanır; fotoğrafın gerçekliğini tek başına kanıtlamaz.");
   return a.join(" ")}
 function camCard(s){var r=s.r,t=new Date(s.ts).toLocaleTimeString(LC());
-  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+"Dosya metadata bilgileri"+'</b><div>'+camMetaChips(r)+(camVBad()?'<span class="tag b">⛔ '+"Video metadata uyarısı"+'</span>':'')+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div>':s.err?'<div class="sub">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+'</div></div>'}
+  var cannotUse=s.originalFile&&(!s.workerPublicUrl||!r||typeof r.workerScore!="number");
+  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+"Metadata incelemesi"+'</b><div>'+camMetaChips(r)+(camVBad()?'<span class="tag b">⛔ '+"Video metadata uyarısı"+'</span>':'')+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div>':"")+(s.err?'<div class="sub" style="margin-top:4px;color:var(--bad)">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()||cannotUse?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+'</div></div>'}
 function camHistoryCard(x){var t=new Date(+x.ts||0).toLocaleString(LC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   if(typeof x.metaAvailable!="boolean")return '<div class="card" style="display:block"><div class="sub">'+t+'</div><div class="sub">'+"Eski AI inceleme kaydı; fotoğraf metadata bilgisi saklanmadığından burada gösterilemiyor."+'</div></div>';
-  var r={metaAvailable:x.metaAvailable,hasExif:!!x.hasExif,camera:String(x.camera||""),edit:String(x.edit||""),markers:Array.isArray(x.markers)?x.markers:[],c2pa:!!x.c2pa};
-  return '<div class="card" style="display:block"><div class="sub">'+t+'</div><b>'+"Dosya metadata bilgileri"+'</b><div>'+camMetaChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div></div>'}
+  var r={metaAvailable:x.metaAvailable,hasExif:!!x.hasExif,camera:String(x.camera||""),edit:String(x.edit||""),markers:Array.isArray(x.markers)?x.markers:[],c2pa:!!x.c2pa,workerScore:typeof x.workerScore=="number"?x.workerScore:null,workerVerdict:String(x.workerVerdict||""),workerReason:String(x.workerReason||""),workerMetadata:x.workerMetadata&&typeof x.workerMetadata=="object"?x.workerMetadata:null};
+  return '<div class="card" style="display:block"><div class="sub">'+t+'</div><b>'+"Metadata incelemesi"+'</b><div>'+camMetaChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div></div>'}
 function camDraw(){if(view!="x")return;var b=document.getElementById("camBtn"),st=document.getElementById("camSt"),ls=document.getElementById("camList");if(!b||!st||!ls)return;camPrev();
   b.textContent=CAM.on?"⏹ "+"Kaydı durdur":"⏺ "+"Kaydı başlat";b.className="btn big"+(CAM.on?" stop":"");
   st.innerHTML=(CAM.on?'<span class="rec">● '+"Kayıt sürüyor"+'</span> · ':"")+CAM.shots.length+' '+"kare"+' · '+CAM.shots.filter(function(s){return!!s.r}).length+' '+"metadata incelemesi"+(CAM.msg?'<br>'+esc(CAM.msg):"")+camVC();

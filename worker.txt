@@ -110,12 +110,7 @@ function analyzeImageMetadata(buffer, fileSize) {
       score += 15;
     }
 
-    if (hasGps) {
-      metadata.hasGps = true;
-      score += 20;
-    } else {
-      reasons.push("Konum (GPS) verisi kapalı veya silinmiş.");
-    }
+    metadata.hasGps = hasGps;
 
     if (software) {
       metadata.software = software;
