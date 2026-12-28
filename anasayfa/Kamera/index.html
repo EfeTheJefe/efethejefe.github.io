@@ -549,11 +549,11 @@ function locFilter(){var ci={},cd={};P.forEach(function(p){var i=prov(p);if(!i)r
    +(dil?'<select id="qd2" aria-label="'+"İlçe"+'" onchange="dilce=this.value;render()" style="margin-top:8px"><option value="">'+"Tüm ilçeler"+' · '+dil+'</option>'+ilceOpts(dil,dilce,cd)+'</select>':"")}
 function locMatch(p){return(!dil||prov(p)==dil)&&(!dilce||dist(p)==dilce)}
 function pfLoc(q){return[q.dist,q.il||(q.dist?"Ankara":"")].filter(Boolean).join("/")}
-/* ================= KAMERA: periyodik kayıt + yapay zekâ kare analizi ================= */
+/* ================= KAMERA: periyodik kayıt + dosya metadata incelemesi ================= */
 function L3(a){return a}
 
 var CAMOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature("camera"));
-var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,useAi:true,skipSame:true,target:"",n:0,sig:null,msg:"",vfile:null,pfiles:[],aiN:0,aiMax:60,pause:0,run:0};
+var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,skipSame:true,n:0,sig:null,msg:"",vfile:null,pfiles:[],run:0};
 var camV=document.createElement("video");camV.muted=true;camV.playsInline=true;camV.setAttribute("playsinline","");camV.style.cssText="width:100%;max-height:260px;display:block;background:#000;object-fit:contain";
 var IVS=[[5,"5 sn"],[10,"10 sn"],[30,"30 sn"],[60,"1 dk"],[300,"5 dk"],[900,"15 dk"]];
 
@@ -566,42 +566,23 @@ function camFrame(el,max){var w=el.videoWidth||el.naturalWidth||el.width,h=el.vi
 function camDiff(a,b){if(!a||!b)return 1;var t=0;for(var i=0;i<a.length;i++)t+=Math.abs(a[i]-b[i]);return t/a.length/255}
 function camImg(url){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=url})}
 function camFind(id){return CAM.shots.filter(function(s){return s.id==id})[0]}
-function camTarget(){var p=P.filter(function(x){return String(x.id)==String(CAM.target)})[0];return p&&mine(p)?p:null}
 async function camShot(el,label,ts){var f=await camFrame(el);if(!f)return null;CAM.n++;
   var s={id:CAM.n,ts:ts||Date.now(),label:label||"",blob:f.blob,sig:f.sig,url:URL.createObjectURL(f.blob),st:"new",r:null,err:""};
   CAM.shots.unshift(s);while(CAM.shots.length>30){URL.revokeObjectURL(CAM.shots.pop().url)}camDraw();return s}
 
-/* --- yapay zekâ kare kontrolü (önceki Hasat Köprüsü yapıtındaki fotoğraf doğrulamasından uyarlandı) --- */
-async function camLimit(){try{var l=await ai.limits();return l&&l.images?Math.max(1,+l.images.maxCount||1):0}catch(e){return 0}}
-async function camCheck(blobs,tp){if(!ai)return null;var max=await camLimit();if(!max)return null;
-  var prompt='You check camera frames for "Hasat Köprüsü", a marketplace where farmers sell their own vegetables, fruit and honey directly to buyers. This frame was captured automatically by a farmer\'s camera pointed at a field, orchard, greenhouse, storage area, crates or honey jars. Fraud prevention matters: frames must be fresh, real camera images.\n'
-  +(tp?'Watched product declared by the farmer: "'+tp+'".':'No product was declared; identify the produce yourself.')
-  +'\nAssess:\n- ai_likelihood (0-100): probability the image is AI-generated, a 3D render, a stock/internet photo, a screenshot or a photo of a screen, rather than a fresh real camera image. Look at texture, lighting, physically impossible details, warped text, overly perfect produce, watermarks, UI elements.'
-  +'\n- urun: the produce visible, exactly one name from this list: '+PRD.map(function(x){return x[0]}).join(", ")+'. If no produce is visible use "Ürün görünmüyor".'
-  +'\n- matches_product (boolean): '+(tp?'the produce shown is plausibly the watched product.':'return true, no product was declared.')
-  +'\n- condition: "good", "fair" or "poor"; "none" when no produce is visible.'
-  +'\n- min and max: approximate total quantity of the visible produce in kg, as whole numbers. Use crates, sacks, bottles, containers, hands, trees and row spacing as scale references. Both 0 when no produce is visible.'
-  +'\n- guven: confidence of the quantity estimate, exactly one of "düşük", "orta", "yüksek".'
-  +'\n- reason: one short sentence in Turkish explaining the decision.'
-  +'\nReturn only JSON: {"ai_likelihood":number,"urun":string,"matches_product":boolean,"condition":string,"min":number,"max":number,"guven":string,"reason":string}';
-  return await ai.json(prompt,{images:blobs.slice(0,max),modelTier:"default",cache:false})}
-async function camAnalyze(s){if(!s)return;
-  if(!CAM.useAi){s.st="saved";camDraw();return}
-  if(!ai){s.st="noai";camDraw();return}
-  if(Date.now()<CAM.pause){s.st="wait";camDraw();return}
-  if(CAM.aiN>=CAM.aiMax){s.st="cap";camDraw();return}
+/* --- Kareleri yerel dosya metadata bilgileriyle incele; görüntü servise gönderilmez. --- */
+async function camAnalyze(s,file){if(!s)return;
   if(CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
   if(CAM.busy){s.st="skip";camDraw();return}
   CAM.busy=true;s.st="busy";camDraw();
-  try{var tp=camTarget(),r=await camCheck([s.blob],tp?String(tp.b||tp.n).replace(/["\n\r]/g," ").slice(0,60):"");
-    if(!r||typeof r!="object"){s.st="noai"}else{CAM.aiN++;CAM.sig=s.sig;
-      s.r={ai:Math.max(0,Math.min(100,Math.round(+r.ai_likelihood||0))),min:Math.max(0,Math.round(+r.min||0)),max:0,urun:String(r.urun||"").slice(0,40),cond:{good:1,fair:1,poor:1}[r.condition]?r.condition:"none",match:r.matches_product!==false,tg:!!tp,guven:{"düşük":1,"orta":1,"yüksek":1}[r.guven]?r.guven:"orta",reason:String(r.reason||"").slice(0,200)};
-      s.r.max=Math.max(s.r.min,Math.round(+r.max||0));if(s.r.max>0){var nr=estNarrow(s.r.min,s.r.max,s.r.guven);s.r.min=nr[0];s.r.max=nr[1]}s.st="done";camLog(s)}
-  }catch(e){var c=e&&e.code;if(c=="not_granted"){CAM.useAi=false;s.st="noai"}else if(c=="rate_limited"){CAM.pause=Date.now()+120000;s.st="wait"}else{s.st="err";s.err=String((e&&e.message)||"").slice(0,120)}}
+  try{var m=file?await fltMeta(file):null;
+    s.r={source:file?"file":CAM.src,metaAvailable:!!m,hasExif:!!(m&&m.hasExif),camera:m&&m.camera||"",edit:m&&m.edit||"",markers:m&&m.markers||[],c2pa:!!(m&&m.c2pa),png:!!(m&&m.png)};
+    CAM.sig=s.sig;s.st="done";camLog(s)
+  }catch(e){s.st="err";s.err=String((e&&e.message)||"Metadata okunamadı.").slice(0,120)}
   CAM.busy=false;camDraw()}
 
 /* --- kayıt geçmişi: yalnızca sonuçlar, kişiye özel alanda (görüntü saklanmaz) --- */
-function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,urun:r.urun,min:r.min,max:r.max,cond:r.cond,ai:r.ai,match:r.match?1:0,reason:r.reason,src:CAM.src}).catch(function(){})}
+function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,source:r.source,metaAvailable:r.metaAvailable,hasExif:r.hasExif,camera:r.camera,edit:r.edit,markers:r.markers,c2pa:r.c2pa,png:r.png}).catch(function(){})}
 function camSub(){if(!DB||!me)return;try{DB.collection("data/users/"+UID).orderBy("ts","desc").limit(30).onSnapshot(function(s){CAM.log=s.docs.map(function(d){return d.data()}).filter(function(x){return x&&x.kind=="cam"});camDraw()},function(){})}catch(e){}}
 
 /* --- kaynaklar: canlı kamera, video dosyası, fotoğraf klasörü --- */
@@ -610,10 +591,10 @@ function camIv(n){CAM.iv=n;if(CAM.on&&CAM.src=="live"){clearInterval(CAM.timer);
 function camDev(v){CAM.dev=v;if(CAM.on&&CAM.src=="live"){camStop();camStart()}}
 function camVf(i){CAM.vfile=i.files[0]||null;CAM.msg="";render()}
 function camPf(i){CAM.pfiles=[].slice.call(i.files||[]).filter(function(f){return /^image\//.test(f.type)});CAM.msg="";render()}
-async function camOne(i){var f=i.files[0];i.value="";if(!f)return;var url=URL.createObjectURL(f);try{var im=await camImg(url),s=await camShot(im,f.name,Date.now());await camAnalyze(s)}catch(e){toast("Fotoğraf okunamadı")}finally{URL.revokeObjectURL(url)}}
+async function camOne(i){var f=i.files[0];i.value="";if(!f)return;var url=URL.createObjectURL(f);try{var im=await camImg(url),s=await camShot(im,f.name,Date.now());await camAnalyze(s,f)}catch(e){toast("Fotoğraf okunamadı")}finally{URL.revokeObjectURL(url)}}
 function camNav(){document.getElementById("nav").innerHTML=nav();trDom()}
 function camToggle(){if(CAM.on)camStop();else camStart()}
-function camStart(){if(CAM.on)return;CAM.msg="";CAM.sig=null;CAM.aiN=0;CAM.vsum=null;CAM.vchk=null;
+function camStart(){if(CAM.on)return;CAM.msg="";CAM.sig=null;CAM.vchk=null;
   if(CAM.src=="video"&&!CAM.vfile){CAM.msg="Önce bir video dosyası seçin.";camDraw();return}
   if(CAM.src=="photos"&&!CAM.pfiles.length){CAM.msg="Önce fotoğrafları seçin.";camDraw();return}
   CAM.on=true;var run=++CAM.run;camNav();camDraw();
@@ -635,42 +616,17 @@ function camClock(t){var m=Math.floor(t/60),s=Math.floor(t%60);return("0"+m).sli
 async function camRunVideo(run){var url=URL.createObjectURL(CAM.vfile);camV.srcObject=null;camV.src=url;camDraw();
   var bad="video açılamadı (bu tarayıcı bu video biçimini oynatamıyor olabilir; MP4 deneyin)";
   var seek=function(t){camV.currentTime=t;return Promise.race([new Promise(function(r){camV.onseeked=function(){r()}}),new Promise(function(r){setTimeout(r,4000)})])};
-  CAM.vchk=null;try{CAM.vmeta=await vidMeta(CAM.vfile)}catch(e){CAM.vmeta=null}CAM.vchk=vidScore(CAM.vmeta,null);camDraw();
+  CAM.vchk=null;try{CAM.vmeta=await vidMeta(CAM.vfile)}catch(e){CAM.vmeta=null}CAM.vchk=vidScore(CAM.vmeta);camDraw();
   try{await Promise.race([new Promise(function(res,rej){camV.onloadeddata=function(){res()};camV.onerror=function(){rej(new Error(bad))}}),new Promise(function(_,rej){setTimeout(function(){rej(new Error(bad))},15000)})]);
     var dur=camV.duration;
     if(!isFinite(dur)||!(dur>0)){await seek(1e7);dur=camV.duration;if(!isFinite(dur)||!(dur>0))dur=camV.currentTime||0}
-    var n=dur<1?1:Math.min(60,Math.max(Math.min(10,Math.ceil(dur*2)),Math.floor(dur/CAM.iv)+1)),k=0,stopMsg="",got=[];
+    var n=dur<1?1:Math.min(60,Math.max(Math.min(10,Math.ceil(dur*2)),Math.floor(dur/CAM.iv)+1)),k=0,stopMsg="";
     for(var i=0;i<n&&CAM.on&&CAM.run==run;i++){var t=n==1?0:Math.min(dur-0.05,dur*(i+0.5)/n);
       await seek(Math.max(0,t));
-      if(CAM.run!=run)break;var s=await camShot(camV,"video "+camClock(t),Date.now());k++;if(s)got.push(s);await camAnalyze(s);
-      if(s&&(s.st=="wait"||s.st=="cap")){stopMsg=camWhy(s.st);break}}
-    if(CAM.run==run&&got.length>1&&CAM.useAi&&ai){CAM.msg="Video bütün olarak değerlendiriliyor…";camDraw();try{CAM.vsum=await camVidSum(got)}catch(e){if(e&&e.code=="rate_limited")stopMsg=camWhy("wait")}CAM.vchk=vidScore(CAM.vmeta,CAM.vsum)}
+      if(CAM.run!=run)break;var s=await camShot(camV,"video "+camClock(t),Date.now());k++;await camAnalyze(s)}
     if(CAM.run==run)camStop(stopMsg||("Video tamamlandı: "+k+" kare incelendi."))
   }finally{URL.revokeObjectURL(url)}}
-/* videonun tamamı: kareler birlikte gönderilir, aynı ürün iki kez sayılmaz */
-async function camVidSum(shots){var max=Math.min(8,await camLimit());if(!max)return null;var m=shots.length,c=Math.min(max,m),pick=[];for(var i=0;i<c;i++)pick.push(shots[Math.floor(i*m/c)]);
-  var tp=camTarget(),tps=tp?String(tp.b||tp.n).replace(/["\n\r]/g," ").slice(0,60):"";
-  var prompt='You review a video a farmer uploaded to "Hasat Köprüsü", a marketplace where farmers sell their own vegetables, fruit and honey directly to buyers. The '+pick.length+' images are frames taken in time order from ONE video, start to end. The camera may move across the same produce, so the same crates, sacks, trees or items can appear in several frames: count each physical item only once and judge the scene as a whole.\n'
-  +(tps?'Watched product declared by the farmer: "'+tps+'".':'No product was declared; identify the produce yourself.')
-  +'\nReturn only JSON: {"urun":string,"matches_product":boolean,"condition":"good"|"fair"|"poor"|"none","min":number,"max":number,"adet":number,"guven":"düşük"|"orta"|"yüksek","ai_likelihood":number,"screen":boolean,"stock":boolean,"watermark":string,"downloaded":number,"signs":[string],"reason":string}'
-  +'\n- urun: the main produce, exactly one name from this list: '+PRD.map(function(x){return x[0]}).join(", ")+'; "Ürün görünmüyor" if none.'
-  +'\n- min and max: total quantity of produce visible across the whole video, in kg, whole numbers, each item counted once. Use crates, sacks, bottles, hands, trees and row spacing as scale references. Both 0 when no produce is visible.'
-  +'\n- adet: number of individual produce items (single tomatoes, apples, melons, jars) visible across the video, each counted once; -1 when they are too many or too small to count; 0 when none.'
-  +'\n- ai_likelihood (0-100): probability the video is AI-generated or a 3D render rather than real camera footage. Look at texture, lighting, physically impossible motion or details, warped text, overly perfect or repeated produce.'
-  +'\n- screen (boolean): the video is a screen recording or a camera pointed at a screen (UI elements, status bar, moiré, pixel grid).'
-  +'\n- stock (boolean): looks like stock footage or an advertisement: studio lighting, polished camera moves, drone shots, slow motion, colour grading, logos.'
-  +'\n- watermark: any platform logo, username, handle, channel name, website address or caption/sticker overlay you can see (for example a TikTok, Instagram, YouTube or stock-site mark), described briefly; "" when there is none.'
-  +'\n- downloaded (0-100): probability that this video was downloaded from the internet or social media rather than filmed by this farmer with their own phone. Signs: watermarks or usernames, captions, emoji or stickers, music-video style editing, cuts between unrelated scenes, letterbox bars from re-cropping, heavy compression, professional or drone cinematography, a location that does not look like an ordinary farm or market.'
-  +'\n- signs: at most 4 short sentences in Turkish, each a concrete thing you saw that supports or weakens the idea that the farmer filmed this video themselves; [] when nothing stands out.'
-  +'\n- reason: one or two short sentences in Turkish describing what the video shows and how you reached the estimate.';
-  var j=await ai.json(prompt,{images:pick.map(function(s){return s.blob}),modelTier:"complex",cache:false});if(!j||typeof j!="object")return null;
-  var r={urun:String(j.urun||"").slice(0,40),min:Math.max(0,Math.round(+j.min||0)),max:Math.max(0,Math.round(+j.max||0)),adet:isFinite(+j.adet)?Math.max(-1,Math.round(+j.adet)):0,guven:{"düşük":1,"orta":1,"yüksek":1}[j.guven]?j.guven:"orta",ai:Math.max(0,Math.min(100,Math.round(+j.ai_likelihood||0))),match:j.matches_product!==false,reason:String(j.reason||"").slice(0,300),n:pick.length,screen:j.screen===true,stock:j.stock===true,wm:String(j.watermark||"").slice(0,120),dl:Math.max(0,Math.min(100,Math.round(+j.downloaded||0))),signs:(Array.isArray(j.signs)?j.signs:[]).slice(0,4).map(function(x){return String(x||"").slice(0,160)}).filter(Boolean)};r.max=Math.max(r.min,r.max);return r}
-function camVS(v){var u=(prdFind(v.urun)||[])[2]||"kg",none=!v.urun||/görünmüyor/i.test(v.urun);
-  return '<div class="opt on" style="display:block;margin-top:8px;text-align:left"><b>🎬 '+"Videonun tamamı"+' ('+v.n+' '+"kare birlikte"+'):</b> '+(none?"Ürün görünmüyor":esc(v.urun)+' '+"yaklaşık "+v.min+'–'+v.max+' '+esc(u))
-  +(v.adet>0?'<br>👁 '+"Görünen ürün sayısı: "+v.adet+' '+"adet":v.adet<0?'<br>👁 '+"Ürünler tek tek sayılamayacak kadar çok ya da küçük.":'')
-  +(!v.match?'<br>⚠ '+"Videodaki ürün izlenen ürünle uyuşmuyor.":'')
-  +'<div class="sub">'+"Güven: "+esc(v.guven)+(v.ai>=40?' · ⚠ '+"Yapay zekâ üretimi şüphesi"+' %'+v.ai:'')+(v.reason?'<br>'+esc(v.reason):'')+'</div></div>'}
-/* --- video güvenlik kontrolü: dosyanın kaynağı (meta veriler) + yapay zekânın gördükleri --- */
+/* --- video güvenlik kontrolü: yalnızca dosya metadata bilgileri --- */
 async function vidMeta(file){var N=4*1024*1024,sz=file.size,hd=new Uint8Array(await file.slice(0,Math.min(sz,N)).arrayBuffer()),tl=sz>N?new Uint8Array(await file.slice(Math.max(N,sz-N),sz).arrayBuffer()):new Uint8Array(0),txt=fltLatin(hd)+"\x00"+fltLatin(tl),mk=[];
   AI_MARKERS.forEach(function(m){if(txt.indexOf(m[0])>-1&&mk.indexOf(m[1])<0)mk.push(m[1])});
   var weak=["FLUX","Runway","Sora","Google Imagen","OpenAI"],gen=/(Software|CreatorTool|generator|encoder|\xA9too)[^\n]{0,80}/i.test(txt);mk=mk.filter(function(m){return weak.indexOf(m)<0||gen});
@@ -705,56 +661,67 @@ function vidScore(m,a){var sc=100,it=[],add=function(s,t,p){it.push({s:s,t:Strin
     if(a.stock)add("k","Hazır görüntü ya da reklam videosuna benziyor; çiftçinin kendi çekimi olmayabilir.",40);
     if(a.dl>=70)add("k",("Yapay zekâya göre video büyük olasılıkla internetten indirilmiş (%"+a.dl+")."),40);else if(a.dl>=40)add("u",("Yapay zekâ videonun indirilmiş olabileceğinden şüpheleniyor (%"+a.dl+")."),20);
     (a.signs||[]).forEach(function(t){add("b",t,0)})}
-  else add("b","Yapay zekâ incelemesi henüz yok; yalnızca dosya bilgileri kullanıldı.",0);
+  else add("b","Yalnızca video dosyasının metadata bilgileri kullanıldı; kare içeriği AI ile incelenmedi.",0);
   var ord={k:0,u:1,b:2};it.sort(function(x,y){return ord[x.s]-ord[y.s]});var s2=Math.max(0,Math.min(100,Math.round(sc)));
   return{s:s2,v:s2>=75?"ok":s2>=50?"warn":"bad",items:it.slice(0,9),reason:"",oneri:s2<75?"Kendi telefonunuzun kamera uygulamasıyla çekip doğrudan yükleyin; başka uygulamalardan geçirmeyin.":""}}
 function camVC(){var r=CAM.vchk;if(!r||CAM.src!="video")return"";return '<div class="opt" style="display:block;margin-top:8px;text-align:left"><div class="row" style="margin-top:0"><b>🔒 '+"Video güvenlik kontrolü"+'</b>'+fvChip(r)+'</div>'+fvBody(r)+(r.v=="bad"?'<div class="sub" style="margin-top:6px">⛔ '+"Bu videodan ilan oluşturma ve stok güncelleme kapatıldı."+'</div>':'')+'</div>'}
 function camVBad(){return CAM.src=="video"&&CAM.vchk&&CAM.vchk.v=="bad"}
-async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){return(a.lastModified-b.lastModified)||a.name.localeCompare(b.name)}).slice(0,60),k=0,stopMsg="";
+async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){return(a.lastModified-b.lastModified)||a.name.localeCompare(b.name)}).slice(0,60),k=0;
   for(var i=0;i<fs.length&&CAM.on&&CAM.run==run;i++){var url=URL.createObjectURL(fs[i]);
-    try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s);if(s&&(s.st=="wait"||s.st=="cap")){stopMsg=camWhy(s.st);break}}catch(e){}finally{URL.revokeObjectURL(url)}}
-  if(CAM.run==run)camStop(stopMsg||(k+" fotoğraf işlendi."))}
-function camWhy(st){return st=="cap"?"Bu oturumdaki analiz sınırına ulaşıldı (60). Yeniden başlatabilirsiniz.":"Yapay zekâ kullanım sınırına takıldı. Birkaç dakika sonra yeniden deneyin."}
+    try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s,fs[i])}catch(e){}finally{URL.revokeObjectURL(url)}}
+  if(CAM.run==run)camStop(k+" fotoğrafın metadata bilgisi incelendi.")}
 
-/* --- kareden ilan / stok --- */
+/* --- kareden ilan --- */
 function camUse(id){var s=camFind(id);if(!s)return;camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
-  c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=s.r&&s.r.max?estCalc({urun:s.r.urun,unit:(prdFind(s.r.urun)||[])[2]||"kg",kt:"yok",kn:0,kb:0,kd:0,rmin:s.r.min,rmax:s.r.max,guven:s.r.guven}):null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
+  c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
     if(AS&&b){AS.upload(b).then(function(x){fin(x.url)},function(){fin(du)})}else fin(du)},"image/jpeg",.8)}).catch(function(){toast("Fotoğraf okunamadı")})}
-/* tek kare yerine son karelerin ortancası: anlık sapmaları yumuşatır */
-function camAgg(){var d=CAM.shots.filter(function(s){return s.r&&s.r.max>0});if(d.length<2)return null;var u=d[0].r.urun,a=d.filter(function(s){return s.r.urun==u}).slice(0,5);if(a.length<2)return null;var md=function(k){var v=a.map(function(s){return s.r[k]}).sort(function(x,y){return x-y});return v[Math.floor(v.length/2)]};return{urun:u,min:md("min"),max:md("max"),n:a.length}}
-function camMid(s){var g=camAgg();return g&&g.urun==s.r.urun?Math.round((g.min+g.max)/2):Math.round((s.r.min+s.r.max)/2)}
-function camStock(id){var s=camFind(id),p=camTarget();if(!s||!s.r||!s.r.max||!p)return;var n=camMid(s);
-  if(DB){DB.collection("products").doc(String(p.id)).update({s:n}).then(function(){toast("Stok güncellendi ✓")}).catch(function(){toast("Güncellenemedi")})}else{p.s=n;toast("Stok güncellendi ✓")}}
 
 /* --- görünüm --- */
 function camDevOpts(){return '<option value="">'+"Varsayılan (arka kamera)"+'</option>'+CAM.devs.map(function(d){return '<option value="'+esc(d.id)+'"'+(d.id==CAM.dev?" selected":"")+'>'+esc(d.label)+'</option>'}).join("")}
-function vx(){var mp=P.filter(mine),h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Kamera, seçtiğiniz aralıkla kare kaydeder. Her kare yapay zekâ ile incelenir: ürün, yaklaşık miktar, durum ve görüntünün gerçek kamera çekimi olup olmadığı."+'</div>';
+function vx(){var h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Fotoğraflar cihazda, dosyanın metadata bilgileriyle incelenir. Kamera bilgisi, düzenleme yazılımı ve üretici işaretleri gösterilir; metadata tek başına fotoğrafın gerçekliğini kanıtlamaz. Canlı kamera ve videodan alınan karelerde gömülü fotoğraf metadata bilgisi bulunmaz."+'</div>';
   h+='<label>'+"Kaynak"+'</label><div class="seg">'+[["live","Canlı kamera"],["video","Video"],["photos","Fotoğraflar"]].map(function(x){return '<button class="'+(CAM.src==x[0]?"on":"")+'"'+(CAM.on?" disabled":"")+' onclick="camSrc(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>';
   if(CAM.src=="live")h+=CAMOK?'<label for="cdev">'+"Kamera"+'</label><select id="cdev" onchange="camDev(this.value)">'+camDevOpts()+'</select><div class="sub" style="margin-top:4px">'+"Bağlı tüm kameralar (telefon, web kamerası, USB) ilk izinden sonra listelenir."+'</div>':'<div class="opt" style="margin-top:8px;display:block">'+"Bu görünüm canlı kameraya izin vermiyor. Video ya da Fotoğraflar kaynağını kullanın. Sayfa kendi sitenizde açıldığında canlı kamera çalışır."+'</div>';
   if(CAM.src=="video")h+='<label for="cvf">'+"Video dosyası (herhangi bir kameradan)"+'</label><input type="file" id="cvf" accept="video/*" onchange="camVf(this)"'+(CAM.on?" disabled":"")+'>'+(CAM.vfile?'<div class="sub" style="margin-top:4px">'+"Seçilen: "+esc(CAM.vfile.name)+'</div>':"");
   if(CAM.src=="photos")h+='<label for="cpf">'+"Kayıt klasöründeki fotoğraflar (çoklu seçim)"+'</label><input type="file" id="cpf" accept="image/*" multiple onchange="camPf(this)"'+(CAM.on?" disabled":"")+'>'+(CAM.pfiles.length?'<div class="sub" style="margin-top:4px">'+CAM.pfiles.length+' '+"fotoğraf seçildi; çekim zamanına göre sırayla işlenir (en fazla 60)."+'</div>':"")+'<label for="cone">'+"Telefon kamerasıyla tek kare çek"+'</label><input type="file" id="cone" accept="image/*" capture="environment" onchange="camOne(this)">';
   if(CAM.src!="photos")h+='<label>'+(CAM.src=="live"?"Kayıt aralığı":"Videodan kare aralığı")+'</label><div class="chips" style="flex-wrap:wrap;padding:4px 0">'+IVS.map(function(x){return '<button class="chip '+(CAM.iv==x[0]?"on":"")+'" onclick="camIv('+x[0]+')">'+(x[1])+'</button>'}).join("")+'</div>';
-  h+='<label for="ctg">'+"İzlenen ürün"+'</label><select id="ctg" onchange="CAM.target=this.value">'+'<option value="">'+"Otomatik tanı"+'</option>'+mp.map(function(p){return '<option value="'+esc(p.id)+'"'+(String(p.id)==String(CAM.target)?" selected":"")+'>'+esc(p.n)+'</option>'}).join("")+'</select>';
-  h+='<label class="opt ck" for="cai"><input type="checkbox" id="cai"'+(CAM.useAi?" checked":"")+' onchange="CAM.useAi=this.checked"><span>'+"Her kareyi yapay zekâ ile incele"+'</span></label><label class="opt ck" for="csk"><input type="checkbox" id="csk"'+(CAM.skipSame?" checked":"")+' onchange="CAM.skipSame=this.checked"><span>'+"Görüntü değişmediyse analizi atla"+'</span></label>';
+  h+='<label class="opt ck" for="csk"><input type="checkbox" id="csk"'+(CAM.skipSame?" checked":"")+' onchange="CAM.skipSame=this.checked"><span>'+"Görüntü değişmediyse metadata incelemesini atla"+'</span></label>';
   h+='<div class="camprev" id="camPrev"></div><button class="btn big" id="camBtn" onclick="camToggle()"></button><div class="sub" id="camSt" style="margin-top:8px" role="status"></div><div id="camList"></div>';
   return h}
 function camPrev(){var p=document.getElementById("camPrev");if(!p)return;
   if(CAM.on&&CAM.src!="photos"){if(camV.parentNode!==p){p.innerHTML="";p.appendChild(camV);if(CAM.src=="live")camV.play().catch(function(){})}return}
   var last=CAM.shots[0];if(last){var im=p.querySelector("img");if(!im){p.innerHTML="";im=document.createElement("img");im.alt="Son kare";p.appendChild(im)}if(im.getAttribute("src")!==last.url)im.src=last.url}
   else p.textContent="Önizleme burada görünür"}
-function camTag(s){var m={"new":["","Kaydedildi"],saved:["","Kaydedildi"],busy:["w","İnceleniyor…"],done:["","İncelendi"],same:["w","Değişiklik yok, analiz atlandı"],skip:["w","Önceki analiz sürüyor, atlandı"],wait:["w","Yapay zekâ sınırı: analiz bekletildi"],cap:["w","Oturum analiz sınırı doldu"],noai:["w","Yapay zekâ bu görünümde kapalı"],err:["b","Analiz yapılamadı"]}[s.st]||["",""];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
-function camChips(r){var h=r.ai<40?'<span class="tag">✓ '+"Yapay üretim izi yok"+'</span>':r.ai<70?'<span class="tag w">'+"Görüntüyü kontrol edin"+' (%'+r.ai+')</span>':'<span class="tag b">'+"Şüpheli: yapay ya da ekran görüntüsü olabilir"+' (%'+r.ai+')</span>';
-  if(r.cond!="none")h+='<span class="tag '+{good:"",fair:"w",poor:"b"}[r.cond]+'">'+"Durum: "+{good:"iyi",fair:"orta",poor:"kötü"}[r.cond]+'</span>';
-  if(r.tg)h+=r.match?'<span class="tag">'+"İzlenen ürünle eşleşiyor"+'</span>':'<span class="tag b">'+"İzlenen ürünle eşleşmiyor"+'</span>';return h}
-function camHead(r){return r.max?pe({n:r.urun,e:"🌱"})+' '+esc(r.urun)+': '+"yaklaşık "+r.min+'–'+r.max+' '+((prdFind(r.urun)||[])[2]||"kg"):"Ürün görünmüyor"}
-function camCard(s){var tp=camTarget(),r=s.r,t=new Date(s.ts).toLocaleTimeString(LC());
-  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+camHead(r)+'</b><div>'+(camVBad()?'<span class="tag b">⛔ '+"Video güvenlik kontrolünden geçmedi"+'</span>':'')+camChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(r.reason)+'</div>':s.err?'<div class="sub">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+(r&&r.max&&tp&&r.match&&r.ai<70&&!camVBad()?'<button class="btn o" onclick="camStock('+s.id+')">'+("Stoğu "+camMid(s)+" "+(tp.u||"kg")+" yap")+'</button>':"")+'</div></div>'}
+function camTag(s){var m={"new":["","Hazır"],busy:["w","Metadata okunuyor…"],done:["","Metadata incelendi"],same:["w","Görüntü değişmedi, atlandı"],skip:["w","Önceki inceleme sürüyor, atlandı"],err:["b","Metadata okunamadı"]}[s.st]||["",""];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
+function camMetaChips(r){var h="";
+  if(!r.metaAvailable)h+='<span class="tag w">'+"Kaynak dosyanın metadata bilgisi yok"+'</span>';
+  else if(r.camera)h+='<span class="tag">EXIF kamera: '+esc(r.camera)+'</span>';
+  else if(r.hasExif)h+='<span class="tag">EXIF var; kamera tanınmadı</span>';
+  else h+='<span class="tag w">'+"Kamera EXIF bilgisi bulunamadı"+'</span>';
+  if(r.markers&&r.markers.length)h+='<span class="tag b">'+"Metadata üretici işareti: "+esc(r.markers.join(", "))+'</span>';
+  if(r.edit)h+='<span class="tag w">'+"Düzenleme yazılımı metadata bilgisi: "+esc(r.edit)+'</span>';
+  if(r.c2pa)h+='<span class="tag">'+"C2PA içerik bilgisi var"+'</span>';
+  return h}
+function camMetaExplain(r){var a=[];
+  if(!r.metaAvailable)a.push("Bu kare özgün fotoğraf dosyasından gelmediği için gömülü fotoğraf metadata bilgisi incelenemedi.");
+  else if(!r.hasExif)a.push("Dosyada EXIF bulunamadı. Mesajlaşma ve düzenleme uygulamaları metadata bilgisini kaldırabilir; bu tek başına sahte olduğunu göstermez.");
+  else if(!r.camera)a.push("EXIF bilgisi var, ancak tanınan bir kamera modeli bulunamadı.");
+  if(r.markers&&r.markers.length)a.push("Dosya metadata bilgisinde üretici işareti bulundu; bu işaret tek başına görüntünün nasıl üretildiğini kanıtlamaz.");
+  if(r.edit)a.push("Dosyada düzenleme yazılımı bilgisi bulundu.");
+  if(r.c2pa)a.push("C2PA içerik kimlik bilgisi mevcut; bu tek başına kaynağı doğrulamaz.");
+  if(r.metaAvailable&&r.hasExif&&r.camera&&!r.markers.length&&!r.edit&&!r.c2pa)a.push("Kamera bilgisi EXIF içinde mevcut. Metadata değiştirilebilir veya başka dosyaya eklenebilir; bu kesin doğrulama değildir.");
+  return a.join(" ")}
+function camCard(s){var r=s.r,t=new Date(s.ts).toLocaleTimeString(LC());
+  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+"Dosya metadata bilgileri"+'</b><div>'+camMetaChips(r)+(camVBad()?'<span class="tag b">⛔ '+"Video metadata uyarısı"+'</span>':'')+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div>':s.err?'<div class="sub">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+'</div></div>'}
+function camHistoryCard(x){var t=new Date(+x.ts||0).toLocaleString(LC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(typeof x.metaAvailable!="boolean")return '<div class="card" style="display:block"><div class="sub">'+t+'</div><div class="sub">'+"Eski AI inceleme kaydı; fotoğraf metadata bilgisi saklanmadığından burada gösterilemiyor."+'</div></div>';
+  var r={metaAvailable:x.metaAvailable,hasExif:!!x.hasExif,camera:String(x.camera||""),edit:String(x.edit||""),markers:Array.isArray(x.markers)?x.markers:[],c2pa:!!x.c2pa};
+  return '<div class="card" style="display:block"><div class="sub">'+t+'</div><b>'+"Dosya metadata bilgileri"+'</b><div>'+camMetaChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div></div>'}
 function camDraw(){if(view!="x")return;var b=document.getElementById("camBtn"),st=document.getElementById("camSt"),ls=document.getElementById("camList");if(!b||!st||!ls)return;camPrev();
-  var ag=camAgg();b.textContent=CAM.on?"⏹ "+"Kaydı durdur":"⏺ "+"Kaydı başlat";b.className="btn big"+(CAM.on?" stop":"");
-  st.innerHTML=(CAM.on?'<span class="rec">● '+"Kayıt sürüyor"+'</span> · ':"")+CAM.shots.length+' '+"kare"+' · '+CAM.aiN+' '+"analiz"+(ag?'<br>'+("Son "+ag.n+" karenin ortancası: ")+esc(ag.urun)+' '+ag.min+'–'+ag.max+' '+((prdFind(ag.urun)||[])[2]||"kg"):"")+(CAM.msg?'<br>'+esc(CAM.msg):"")+(CAM.vsum?camVS(CAM.vsum):"")+camVC();
+  b.textContent=CAM.on?"⏹ "+"Kaydı durdur":"⏺ "+"Kaydı başlat";b.className="btn big"+(CAM.on?" stop":"");
+  st.innerHTML=(CAM.on?'<span class="rec">● '+"Kayıt sürüyor"+'</span> · ':"")+CAM.shots.length+' '+"kare"+' · '+CAM.shots.filter(function(s){return!!s.r}).length+' '+"metadata incelemesi"+(CAM.msg?'<br>'+esc(CAM.msg):"")+camVC();
   var seen={};CAM.shots.forEach(function(s){seen[s.ts]=1});var old=CAM.log.filter(function(x){return!seen[x.ts]});
   ls.innerHTML=(CAM.shots.length?'<h2>'+"Bu oturumun kareleri"+'</h2>'+CAM.shots.map(camCard).join(""):"")
-   +(old.length?'<h2>'+"Geçmiş sonuçlar"+'</h2><div class="sub" style="margin-bottom:8px">'+"Yalnızca sonuçlar saklanır ve yalnızca siz görürsünüz; görüntüler saklanmaz."+'</div>'+old.map(function(x){var r={ai:+x.ai||0,min:+x.min||0,max:+x.max||0,urun:String(x.urun||""),cond:{good:1,fair:1,poor:1}[x.cond]?x.cond:"none",match:!!x.match,tg:false};return '<div class="card" style="display:block"><div class="sub">'+new Date(+x.ts||0).toLocaleString(LC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</div><b>'+camHead(r)+'</b><div>'+camChips(r)+'</div></div>'}).join(""):"")
+   +(old.length?'<h2>'+"Geçmiş sonuçlar"+'</h2><div class="sub" style="margin-bottom:8px">'+"Yalnızca sonuçlar saklanır ve yalnızca siz görürsünüz; görüntüler saklanmaz."+'</div>'+old.map(camHistoryCard).join(""):"")
    +(!CAM.shots.length&&!old.length?'<div class="sub" style="margin-top:12px">'+"Henüz kare yok. Kaydı başlatınca kareler burada listelenir."+'</div>':"")}
 /* ================= SÜT ÜRÜNLERİ + PROFİL + YORUMLAR ================= */
 var DAIRY="Süt Ürünleri",PR={},PN="",myP={},pfD=null,cuk="",RSV=[],rpd={};

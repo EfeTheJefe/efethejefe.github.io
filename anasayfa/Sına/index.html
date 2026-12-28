@@ -1124,14 +1124,13 @@
         camSub();slocSub();pfSub();fltSub();fbSub();render()}).catch(function(){toast("Veriler yüklenemedi; sayfayı yenileyin")})}
 
     </script>
-    <script>
     <input type="file" id="kameraInput" accept="image/*" capture="environment" />
     <button id="uploadBtn" type="button">Fotoğrafı Yükle</button>
     <p id="uploadStatus"></p>
     <img id="uploadedPreview" style="max-width: 100%; display: none;" alt="Yüklenen fotoğraf" />
 
     <script>
-      const WORKER_URL = "hasatkoprusu-signer.efe-eryigit-formal.workers.dev"; // e.g., https://workers.dev
+      const WORKER_URL = "https://hasatkoprusu-signer.efe-eryigit-formal.workers.dev";
 
       document.getElementById("uploadBtn").addEventListener("click", async () => {
         const input = document.getElementById("kameraInput");
