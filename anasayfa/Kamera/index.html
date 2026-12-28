@@ -554,6 +554,7 @@ function L3(a){return a}
 
 var CAMOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature("camera"));
 var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,skipSame:true,n:0,sig:null,msg:"",vfile:null,pfiles:[],run:0};
+var CAM_WORKER_URL="https://hasatkoprusu-signer.efe-eryigit-formal.workers.dev";
 var camV=document.createElement("video");camV.muted=true;camV.playsInline=true;camV.setAttribute("playsinline","");camV.style.cssText="width:100%;max-height:260px;display:block;background:#000;object-fit:contain";
 var IVS=[[5,"5 sn"],[10,"10 sn"],[30,"30 sn"],[60,"1 dk"],[300,"5 dk"],[900,"15 dk"]];
 
@@ -575,7 +576,8 @@ async function camAnalyze(s,file){if(!s)return;
   if(CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
   if(CAM.busy){s.st="skip";camDraw();return}
   CAM.busy=true;s.st="busy";camDraw();
-  try{var m=file?await fltMeta(file):null;
+  try{s.originalFile=file||null;var m=file?await fltMeta(file):null;
+    s.metadata=m;
     s.r={source:file?"file":CAM.src,metaAvailable:!!m,hasExif:!!(m&&m.hasExif),camera:m&&m.camera||"",edit:m&&m.edit||"",markers:m&&m.markers||[],c2pa:!!(m&&m.c2pa),png:!!(m&&m.png)};
     CAM.sig=s.sig;s.st="done";camLog(s)
   }catch(e){s.st="err";s.err=String((e&&e.message)||"Metadata okunamadı.").slice(0,120)}
@@ -671,10 +673,32 @@ async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){re
     try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s,fs[i])}catch(e){}finally{URL.revokeObjectURL(url)}}
   if(CAM.run==run)camStop(k+" fotoğrafın metadata bilgisi incelendi.")}
 
-/* --- kareden ilan --- */
-function camUse(id){var s=camFind(id);if(!s)return;camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
-  c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
-    if(AS&&b){AS.upload(b).then(function(x){fin(x.url)},function(){fin(du)})}else fin(du)},"image/jpeg",.8)}).catch(function(){toast("Fotoğraf okunamadı")})}
+/* --- Kareyi R2'ye yükle ve ilan için aynı görseli kullan --- */
+async function camWorkerUpload(file){
+  if(!file||!/^image\//i.test(file.type))throw new Error("Worker'a yüklemek için MIME türü belirli bir fotoğraf seçin.");
+  var signRes=await fetch(CAM_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileType:file.type})});
+  if(!signRes.ok)throw new Error("Worker yükleme izni vermedi (HTTP "+signRes.status+").");
+  var signed;
+  try{signed=await signRes.json()}catch(e){throw new Error("Worker geçerli JSON yanıtı döndürmedi.")}
+  if(!signed||typeof signed.uploadUrl!="string"||typeof signed.publicUrl!="string")throw new Error("Worker yanıtında uploadUrl veya publicUrl yok.");
+  var uploadUrl,publicUrl;
+  try{uploadUrl=new URL(signed.uploadUrl);publicUrl=new URL(signed.publicUrl)}catch(e){throw new Error("Worker yanıtındaki URL'ler geçersiz.")}
+  if(uploadUrl.protocol!="https:"||!uploadUrl.hostname.endsWith(".r2.cloudflarestorage.com")||publicUrl.protocol!="https:")throw new Error("Worker güvenli olmayan bir upload veya public URL döndürdü.");
+  var uploadRes;
+  try{uploadRes=await fetch(uploadUrl.href,{method:"PUT",headers:{"Content-Type":file.type},body:file})}
+  catch(e){throw new Error("R2 yüklemesi başlatılamadı; bağlantıyı ve bucket CORS ayarlarını kontrol edin. "+((e&&e.message)||""))}
+  if(!uploadRes.ok)throw new Error("R2 yüklemesi başarısız (HTTP "+uploadRes.status+").");
+  return publicUrl.href
+}
+function camUse(id){var s=camFind(id);if(!s)return;
+  if(s.originalFile){CAM.msg="Fotoğraf R2'ye yükleniyor…";camDraw();
+    camWorkerUpload(s.originalFile).then(function(url){photo=url;pblob=s.originalFile;est=null;fltFromCam(s);CAM.msg="";view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf R2'ye yüklendi ✓")})
+      .catch(function(e){CAM.msg=String((e&&e.message)||"R2 yüklemesi başarısız.");camDraw();toast(CAM.msg)});
+    return
+  }
+  camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
+    c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
+      if(AS&&b){AS.upload(b).then(function(x){fin(x.url)},function(){fin(du)})}else fin(du)},"image/jpeg",.8)}).catch(function(){toast("Fotoğraf okunamadı")})}
 
 /* --- görünüm --- */
 function camDevOpts(){return '<option value="">'+"Varsayılan (arka kamera)"+'</option>'+CAM.devs.map(function(d){return '<option value="'+esc(d.id)+'"'+(d.id==CAM.dev?" selected":"")+'>'+esc(d.label)+'</option>'}).join("")}
@@ -843,7 +867,7 @@ function fltHam(a,b){if(!a||!b||a.length!=16||b.length!=16)return 64;var n=0;for
 function fltPick(f){pfv={meta:null,px:null,res:null,ack:false,src:"dosya"};var cur=pfv,url=URL.createObjectURL(f);
   fltMeta(f).then(function(m){cur.meta=m}).catch(function(){});
   camImg(url).then(function(im){cur.px=fltPix(im)}).catch(function(){}).then(function(){URL.revokeObjectURL(url);var b=document.getElementById("aib");if(b&&pfv===cur){b.innerHTML=aiv();trDom()}})}
-function fltFromCam(s){pfv={meta:null,px:null,res:null,ack:false,src:"kamera"};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
+function fltFromCam(s){pfv={meta:s.metadata||null,px:null,res:null,ack:false,src:"kamera"};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
 
 /* --- 3) yapay zekâ eleştirisi: tek çağrıda doğruluk + sayılabilir miktar dökümü --- */
 function fltPrompt(c,nq){var names=PRD.map(function(x){return x[0]}).join(", ");
