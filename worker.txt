@@ -1,0 +1,212 @@
+export default {
+  async fetch(request, env) {
+    const ALLOWED_ORIGIN = "https://hasatkoprusu.com";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        },
+      });
+    }
+
+    if (request.method !== "POST") {
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
+    try {
+      const { objectKey } = await request.json();
+      if (!objectKey || !objectKey.startsWith("kamera/")) {
+        return jsonResponse({ error: "Invalid objectKey" }, 400, ALLOWED_ORIGIN);
+      }
+
+      const object = await env.PHOTOS_BUCKET.get(objectKey);
+      if (!object) {
+        return jsonResponse({ error: "Photo not found in bucket" }, 404, ALLOWED_ORIGIN);
+      }
+
+      const buffer = await object.arrayBuffer();
+      const analysis = analyzeImageMetadata(buffer, object.size);
+
+      // Save score into R2 custom metadata for your records
+      await env.PHOTOS_BUCKET.put(objectKey, buffer, {
+        httpMetadata: object.httpMetadata,
+        customMetadata: {
+          legitnessScore: String(analysis.legitnessScore),
+          verdict: analysis.verdict,
+          camera: analysis.metadata.camera || "unknown",
+        },
+      });
+
+      return jsonResponse(analysis, 200, ALLOWED_ORIGIN);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 500, ALLOWED_ORIGIN);
+    }
+  },
+};
+
+function jsonResponse(data, status, origin) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": origin,
+    },
+  });
+}
+
+function analyzeImageMetadata(buffer, fileSize) {
+  const view = new DataView(buffer);
+  let score = 0;
+  const reasons = [];
+  const metadata = {
+    format: "unknown",
+    camera: null,
+    software: null,
+    dateTaken: null,
+    hasGps: false,
+    hasExposureData: false,
+  };
+
+  // 1. Check Magic Bytes (JPEG vs PNG/Screenshot vs WebP)
+  if (view.byteLength >= 4 && view.getUint16(0) === 0xffd8) {
+    metadata.format = "JPEG";
+    score += 15;
+  } else if (view.byteLength >= 4 && view.getUint32(0) === 0x89504e47) {
+    metadata.format = "PNG";
+    reasons.push("PNG formatı (ekran görüntüsü veya düzenlenmiş dosya olabilir).");
+  } else {
+    reasons.push("Standart kamera JPEG formatı tespit edilmedi.");
+  }
+
+  // 2. Parse EXIF APP1 Marker in JPEG
+  if (metadata.format === "JPEG") {
+    const exif = extractExifTags(view);
+    const make = exif[0x010f] || "";
+    const model = exif[0x0110] || "";
+    const software = exif[0x0131] || "";
+    const dateTaken = exif[0x9003] || exif[0x0132] || null;
+    const hasGps = Boolean(exif[0x8825]);
+    const hasExposure = Boolean(exif[0x829a] || exif[0x829d] || exif[0x8827]); // ExposureTime, FNumber, ISO
+
+    if (make || model) {
+      metadata.camera = `${make} ${model}`.trim();
+      score += 30;
+    } else {
+      reasons.push("Kamera marka/model bilgisi eksik (sosyal medyadan indirilmiş veya ekran görüntüsü olabilir).");
+    }
+
+    if (dateTaken) {
+      metadata.dateTaken = dateTaken;
+      score += 20;
+    } else {
+      reasons.push("Çekim tarihi (EXIF) bulunamadı.");
+    }
+
+    if (hasExposure) {
+      metadata.hasExposureData = true;
+      score += 15;
+    }
+
+    if (hasGps) {
+      metadata.hasGps = true;
+      score += 20;
+    } else {
+      reasons.push("Konum (GPS) verisi kapalı veya silinmiş.");
+    }
+
+    if (software) {
+      metadata.software = software;
+      const suspiciousTools = /photoshop|gimp|canva|midjourney|dall-e|stable|lightroom|snapseed|picsart/i;
+      if (suspiciousTools.test(software)) {
+        score -= 40;
+        reasons.push(`Düzenleme/yapay zeka yazılımı izi tespit edildi (${software}).`);
+      }
+    }
+  }
+
+  // Clamp score between 0 and 100
+  score = Math.max(0, Math.min(100, score));
+
+  let verdict = "rejected";
+  if (score >= 70) verdict = "authentic";
+  else if (score >= 40) verdict = "suspicious";
+
+  return {
+    legitnessScore: score,
+    verdict,
+    fileSizeKB: Math.round(fileSize / 1024),
+    metadata,
+    reason: reasons.length === 0
+      ? "Orijinal kamera donanım ve EXIF verileri doğrulandı."
+      : reasons.join(" "),
+  };
+}
+
+// Lightweight TIFF/EXIF IFD0 & ExifIFD parser
+function extractExifTags(view) {
+  const tags = {};
+  let offset = 2;
+
+  while (offset + 4 < view.byteLength) {
+    const marker = view.getUint16(offset);
+    offset += 2;
+    if (marker === 0xffe1) {
+      // Check "Exif\0\0"
+      if (view.getUint32(offset + 2) === 0x45786966 && view.getUint16(offset + 6) === 0x0000) {
+        const tiffStart = offset + 8;
+        const littleEndian = view.getUint16(tiffStart) === 0x4949;
+        const ifd0Offset = view.getUint32(tiffStart + 4, littleEndian);
+        readIfd(view, tiffStart, tiffStart + ifd0Offset, littleEndian, tags);
+
+        // Follow Exif SubIFD pointer (0x8769) for DateTimeOriginal, ISO, Shutter Speed
+        if (tags[0x8769]) {
+          readIfd(view, tiffStart, tiffStart + tags[0x8769], littleEndian, tags);
+        }
+      }
+      break;
+    } else if ((marker & 0xff00) !== 0xff00) {
+      break;
+    } else {
+      offset += view.getUint16(offset);
+    }
+  }
+  return tags;
+}
+
+function readIfd(view, tiffStart, dirStart, le, tags) {
+  if (dirStart + 2 > view.byteLength) return;
+  const entries = view.getUint16(dirStart, le);
+
+  for (let i = 0; i < entries; i++) {
+    const entryOffset = dirStart + 2 + i * 12;
+    if (entryOffset + 12 > view.byteLength) break;
+
+    const tag = view.getUint16(entryOffset, le);
+    const type = view.getUint16(entryOffset + 2, le);
+    const count = view.getUint32(entryOffset + 4, le);
+    const valueOffset = entryOffset + 8;
+
+    // Type 2 = ASCII string
+    if (type === 2) {
+      const strStart = count > 4 ? tiffStart + view.getUint32(valueOffset, le) : valueOffset;
+      if (strStart + count <= view.byteLength) {
+        let str = "";
+        for (let c = 0; c < count - 1; c++) {
+          const code = view.getUint8(strStart + c);
+          if (code === 0) break;
+          str += String.fromCharCode(code);
+        }
+        tags[tag] = str.trim();
+      }
+    } else if (type === 4 && count === 1) {
+      // LONG pointer (used for ExifIFD 0x8769 and GPSInfo 0x8825)
+      tags[tag] = view.getUint32(valueOffset, le);
+    } else if (type === 3 || type === 5 || type === 10) {
+      // Presence of SHORT/RATIONAL exposure tags
+      tags[tag] = true;
+    }
+  }
+}
