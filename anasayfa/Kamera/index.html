@@ -897,7 +897,7 @@ function fltHam(a,b){if(!a||!b||a.length!=16||b.length!=16)return 64;var n=0;for
 function fltPick(f){pfv={meta:null,px:null,res:null,ack:false,src:"dosya"};var cur=pfv,url=URL.createObjectURL(f);
   fltMeta(f).then(function(m){cur.meta=m}).catch(function(){});
   camImg(url).then(function(im){cur.px=fltPix(im)}).catch(function(){}).then(function(){URL.revokeObjectURL(url);var b=document.getElementById("aib");if(b&&pfv===cur){b.innerHTML=aiv();trDom()}})}
-function fltFromCam(s){pfv={meta:s.metadata||null,px:null,res:null,ack:false,src:"kamera"};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
+function fltFromCam(s){pfv={meta:s.metadata||null,px:null,res:null,ack:false,src:"kamera",worker:{score:s.r&&s.r.workerScore,verdict:s.r&&s.r.workerVerdict,reason:s.r&&s.r.workerReason,metadata:s.r&&s.r.workerMetadata}};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
 
 /* --- 3) yapay zekâ eleştirisi: tek çağrıda doğruluk + sayılabilir miktar dökümü --- */
 function fltPrompt(c,nq){var names=PRD.map(function(x){return x[0]}).join(", ");
@@ -972,6 +972,18 @@ function formClaim(){var a=document.getElementById("an"),b=a&&prdFind(a.value);i
 function aiv(){if(!photo)return '<div class="sub" style="margin-top:8px">🤖 '+"Fotoğraf ekleyince yapay zekâ fotoğrafın doğruluğunu eleştirir ve miktarı tahmin eder."+'</div>';
   if(est==="busy")return '<div class="opt" style="margin-top:8px">🤖 '+"Fotoğraf inceleniyor…"+'</div>';
   var h="",r=pfv&&pfv.res;
+  if(pfv&&pfv.src=="kamera"){
+    var w=pfv.worker||{},wm=w.metadata||{},verdict=w.verdict=="authentic"?"Metadata tutarlı":w.verdict=="suspicious"?"Bazı metadata işaretleri eksik":w.verdict=="rejected"?"Metadata desteği yetersiz":"Sonuç yok";
+    h+='<div class="opt" style="margin-top:8px;display:block"><b>📋 '+"Metadata Worker incelemesi"+'</b>';
+    if(typeof w.score=="number")h+='<div class="row"><span class="tag '+(w.verdict=="authentic"?"":w.verdict=="suspicious"?"w":"b")+'">Metadata puanı: '+w.score+'/100 · '+esc(verdict)+'</span></div>';
+    if(wm.camera)h+='<div class="sub" style="margin-top:4px">Kamera: '+esc(wm.camera)+'</div>';
+    if(wm.software)h+='<div class="sub" style="margin-top:4px">Yazılım: '+esc(wm.software)+'</div>';
+    if(wm.format&&wm.format!="unknown")h+='<div class="sub" style="margin-top:4px">Biçim: '+esc(wm.format)+'</div>';
+    if(w.reason)h+='<div class="sub" style="margin-top:4px">'+esc(w.reason)+'</div>';
+    h+='<div class="sub" style="margin-top:6px">Bu fotoğraf Kamera ekranında metadata Worker’ı ile incelendi. Burada yapay zekâ analizi ve miktar tahmini çalıştırılmaz; miktarı kendiniz girin. Metadata puanı gerçekliği kanıtlamaz.</div></div>';
+    if(r)h+='<div class="opt" style="margin-top:8px;display:block"><div class="row" style="margin-top:0"><b>🔎 '+"Yerel dosya/görüntü kontrolü"+'</b>'+fvChip(r)+'</div>'+fvBody(r)+'</div>';
+    return h
+  }
   if(est&&est.err)h+='<div class="sub" style="margin-top:8px">'+esc(est.err)+'</div>';
   if(est&&!est.err){var u=est.unit||"kg";
     h+='<div class="opt on" style="margin-top:8px;display:block"><b>🤖 '+esc(est.urun)+': '+"yaklaşık "+est.min+'–'+est.max+' '+u+'</b>';
@@ -995,7 +1007,7 @@ function fltFileOnly(){if(pfv&&!pfv.res){pfv.res=fltScore(null,pfv,formClaim(),f
 /* fotoğraflı ilan denetimden geçmeden yayınlanmaz; güvenilmez bulunan fotoğrafla hiç yayınlanmaz */
 function fltGate(){if(!photo)return false;if(!pfv)pfv={meta:null,px:null,res:null,ack:false,src:"dosya"};
   if(est==="busy"){toast("Fotoğraf denetimi sürüyor, lütfen bekleyin…");return true}
-  if(!pfv.res){if(ai&&pblob){var cur=pfv;toast("Fotoğraf yayından önce denetleniyor…");
+  if(!pfv.res){if(ai&&pblob&&pfv.src!="kamera"){var cur=pfv;toast("Fotoğraf yayından önce denetleniyor…");
       aiEst().then(function(){if(pfv!==cur)return;if(!cur.res)fltFileOnly();var r=cur.res;if(r&&r.v=="bad")fltBlock();else if(r)sv()});return true}
     fltFileOnly()}
   if(pfv.res&&pfv.res.v=="bad"){fltBlock();return true}
