@@ -103,7 +103,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);m
 <script>
 /* Hasat Köprüsü — tanıtım sayfası.
    Tek başına çalışır. "Hesap oluştur" ve "Oturum aç" düğmeleri aynı klasördeki giris.html sayfasını açar. */
-function T(x){return x}
+function T(x){return window.hkTranslate?window.hkTranslate(x):x}
 var P=[]; /* yayındaki uygulamada ilanlar veritabanından gelir; burada canlı sayılar gösterilmez */
 try{var _lk=JSON.parse(localStorage.getItem("hk_look")||"null");if(_lk&&(_lk.mode=="light"||_lk.mode=="dark"))document.documentElement.setAttribute("data-theme",_lk.mode)}catch(e){}
 /* --- tanıtım sayfası: uygulama açılınca, girişten önce gösterilir --- */
@@ -165,5 +165,6 @@ function introFx(gt){if(gt)gt.scrollTop=0;var els=[].slice.call(document.querySe
 function draw(){var gt=document.getElementById("gate"),g=document.getElementById("gbox");g.innerHTML=introHtml();introFx(gt);document.title="Hasat Köprüsü — Tarladan sofraya, aracısız"}
 draw();
 </script>
-</body>
+</b<script src="/i18n.js"></script>
+ody>
 </html>

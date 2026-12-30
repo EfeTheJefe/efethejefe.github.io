@@ -123,7 +123,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>
 var sb=window.supabase.createClient("https://iqmiaabutcwozhewyczz.supabase.co","sb_publishable_XaXOa4So9ZffZ3FmI4INWA_p63chWC6");
 /* ===== Hasat Köprüsü — Supabase Auth giriş sayfası ===== */
-function T(t){return t}
+function T(t){return window.hkTranslate?window.hkTranslate(t):t}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function toast(t){var x=document.getElementById("toast");x.textContent=T(t);x.className="toast s";setTimeout(function(){x.className="toast"},1600)}
 /* anasayfadaki seçilen tema (açık/koyu) giriş ekranında da geçerli olsun */
@@ -272,5 +272,6 @@ async function gLogout(){var r=await sb.auth.signOut();if(r.error){gErr("Çıkı
 sb.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"){passwordRecovery=true;GT.step="reset2";GT.err="";if(session&&session.user){AUTH=authFromUser(session.user);GT.last=AUTH.email}gateDraw()}});
 setTimeout(gateInit,0);
 </script>
+<script src="/i18n.js"></script>
 </body>
 </html>

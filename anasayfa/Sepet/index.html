@@ -191,12 +191,12 @@ function pt(i,t){var f=fl()[i];if(!f||!ap[f.k]||fcs(f.k,ap[f.k].d)[t])return;ap[
 function vr(){return '<h2>📅 Randevu oluştur</h2><div class="sub">Tarlaya geleceğiniz günü ve saati seçin. Her çiftçi için ayrı randevu gerekir.</div>'+fl().map(function(f,i){var a=ap[f.k]||{},cl=fcs(f.k,a.d),open=SL.filter(function(t){return !cl[t]}),anyDay=days().some(function(x){return !dayFull(f.k,x[0])});return '<div class="card" style="display:block;margin-top:10px"><h3>🌱 '+esc(f.n)+'</h3>'+dirBtn(f.p)+'<label>Gün</label><div class="chips">'+days().map(function(d){var fu=dayFull(f.k,d[0]);return '<button class="chip '+(a.d==d[0]?"on":"")+(fu?" cz":"")+'"'+(fu?' disabled title="'+"Çiftçi bu gün müsait değil"+'"':'')+' onclick="pd('+i+',\''+d[0]+'\')">'+d[1]+'</button>'}).join("")+'</div><label>Saat</label>'+(open.length?'<div class="chips" style="flex-wrap:wrap">'+SL.map(function(t){var tk=taken(f.k,a.d,t),cz=!!cl[t];return '<button class="chip '+(a.t==t?"on":"")+(cz?" cz":"")+'"'+(tk||cz?' disabled title="'+(cz?"Çiftçi bu saatte müsait değil":"Bu saat dolu")+'"'+(tk&&!cz?' style="opacity:.4;text-decoration:line-through"':''):'')+' onclick="pt('+i+',\''+t+'\')">'+t+'</button>'}).join("")+'</div>'+(open.length<SL.length?'<div class="sub">🚫 '+"Üstü çizili saatlerde çiftçi müsait değil."+'</div>':''):'<div class="opt" style="display:block;border-color:var(--wa)">⚠ '+(anyDay?"Çiftçi bu gün müsait değil; başka bir gün seçin.":"Bu çiftçi önümüzdeki 7 gün tarlada randevu için açık saat bırakmamış. Başka bir teslimat yöntemi seçin.")+'</div>')+'</div>'}).join("")+'<button class="btn big" onclick="confirmAppt()">Randevuyu onayla ve siparişi ver</button><button class="btn o big" onclick="go(\'c\')">← Sepete dön</button>'}
 function confirmAppt(){var f=fl();for(var i=0;i<f.length;i++){var a=ap[f[i].k];if(a&&a.t&&fcs(f[i].k,a.d)[a.t]){a.t="";render();toast(f[i].n+": "+"çiftçi bu saatte müsait değil");return}if(!a||!a.t){toast("Her çiftçi için saat seçin");return}if(taken(f[i].k,a.d,a.t)){toast(f[i].n+": bu saat doldu, başka seçin");a.t="";render();return}}order(0)}
 
-function LC(){return "tr-TR"}
+function LC(){return window.hkLocale?window.hkLocale():"tr-TR"}
 
 var DM=Object.create(null);
 var DP=[];
-function T(s){return s}
-function trDom(){}
+function T(s){return window.hkTranslate?window.hkTranslate(s):s}
+function trDom(){if(window.hkTranslateDom)window.hkTranslateDom()}
 var R=[],cur=0,rst=0,rvt="",rvn="";
 function stars(n){return"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
 function sbt(n){var h="";for(var i=1;i<=5;i++)h+='<button class="chip'+(i<=n?" on":"")+'" style="font-size:20px;padding:4px 10px" onclick="setS('+i+')">'+(i<=n?"★":"☆")+'</button>';return h}
@@ -1159,3 +1159,4 @@ function init(){if(HKSTART)return;HKSTART=true;sb.auth.getSession().then(functio
 </script>
 </body>
 </html>
+<script src="/i18n.js"></script>
