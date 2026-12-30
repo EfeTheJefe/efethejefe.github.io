@@ -155,7 +155,7 @@ function introHtml(){var lg='';
    +fe("📅","Tarlada randevu","Çiftçinin müsait olduğu gün ve saatte gidip ürünü kendiniz toplayın.")
    +fe("🌍","Üç dil","Türkçe, İngilizce ve Almanca kullanılabilir.")+'</div></section>'
   +'<section class="isec"><h2 class="rv">'+"Neler bulabilirsiniz?"+'</h2><div class="icats">'
-   +[["🥕","Sebze"],["🍎","Meyve"],["🍯","Bal"],["📦","Koli"]].map(function(c){return '<div class="ic rv"><span class="e">'+c[0]+'</span><b>'+T(c[1])+'</b></div>'}).join("")+'</div></section>'
+   +[["🥕","Sebze"],["🍎","Meyve"]].map(function(c){return '<div class="ic rv"><span class="e">'+c[0]+'</span><b>'+T(c[1])+'</b></div>'}).join("")+'</div></section>'
   +'<section class="ic iend rv"><h2>'+"Hemen başlayın"+'</h2><div class="sub" style="font-size:15px">'+"Birkaç saniyede hesap oluşturun; çiftçi olarak ürün ekleyin ya da alıcı olarak keşfetmeye başlayın."+'</div>'+cta.replace(' rv"','"')+'</section></div>'}
 function introFx(gt){if(gt)gt.scrollTop=0;var els=[].slice.call(document.querySelectorAll("#gbox .rv"));
   if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in")});return}

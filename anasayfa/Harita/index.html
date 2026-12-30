@@ -155,7 +155,7 @@ document.addEventListener("keydown",function(e){if(e.key=="Escape"){var p=docume
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(LOOK.mode=="auto"){lkApply();lkDraw()}})}catch(e){}
 lkApply();
 var P=[];
-var cats=["Tümü","Sebze","Meyve","Bal","Koli"],cat="Tümü",q="",view="d",cart={},orders=[],dl="Çiftçiden hazır kasa alma",fm="Tüketici",nid=7;
+var cats=["Tümü","Sebze","Meyve"],cat="Tümü",q="",view="d",cart={},orders=[],dl="Çiftçiden hazır kasa alma",fm="Tüketici",nid=7;
 var routeView=(new URLSearchParams(location.search).get("view")||"").toLowerCase();
 if(!routeView){var parts=decodeURIComponent(location.pathname).split("/").filter(Boolean);routeView=(parts[parts.length-1]||"").toLowerCase()}
 var routeViews={kesfet:"d",keşfet:"d",harita:"k",sepet:"c",siparisler:"o","siparişler":"o",sina:"t","sına":"t",profil:"m",urunlerim:"f","ürünlerim":"f","urun-ekle":"a","ürün-ekle":"a","urun ekle":"a","ürün ekle":"a",kazanc:"g","kazanç":"g",kamera:"x",denetim:"q"};
@@ -347,21 +347,21 @@ function cm(t,x){var e=document.getElementById("cmsg");if(e)e.textContent=T(t)+(
 function parseLoc(v){try{v=decodeURIComponent(String(v||""))}catch(e){v=String(v||"")}v=v.trim();var m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||v.match(/[?&](?:q|ll|query|daddr|destination|sll|pt|coordinate)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/),a,b;if(m){a=+m[1];b=+m[2]}else{var n=(v.match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){return+x.replace(",",".")});if(/[°′″º]/.test(v)&&n.length>=6){a=n[0]+n[1]/60+n[2]/3600;b=n[3]+n[4]/60+n[5]/3600}else if(/[°′º]/.test(v)&&n.length>=4){a=n[0]+n[1]/60;b=n[2]+n[3]/60}else if(n.length>=2){a=n[0];b=n[1]}}if(!(a>0&&b>0)){cm("Koordinat okunamadı. Örn: 39.9334, 32.8597");toast("Koordinat okunamadı. Örn: 39.9334, 32.8597");return}if(!(a>=BB.c&&a<=BB.d&&b>=BB.a&&b<=BB.b)&&a>=BB.a&&a<=BB.b&&b>=BB.c&&b<=BB.d){var t=a;a=b;b=t}setLoc(a,b)}
 function kf(){var per={},ok=true,tot=0;Object.keys(cart).forEach(function(k){var p=P.filter(function(x){return x.id==k})[0];if(!p)return;var key=p.owner||p.f;if(typeof p.kp==="number")per[key]=Math.max(per[key]||0,p.kp);else if(!(key in per))per[key]=null});Object.keys(per).forEach(function(key){if(per[key]===null)ok=false;else tot+=per[key]});return{per:per,ok:ok,tot:tot}}
 function KSX(){return dl=="Çiftçiden hazır kasa alma"&&!kf().ok}
-var EMJ=[["balık", "🐟"], ["balığı", "🐟"], ["yumurta", "🥚"], ["balı", "🍯"], ["petek", "🍯"], ["süzme bal", "🍯"], ["polen", "🍯"], ["peynir", "🧀"], ["çökelek", "🧀"], ["tereyağ", "🧈"], ["yoğur", "🥛"], ["ayran", "🥛"], ["kefir", "🥛"], ["kaymak", "🥛"], ["dolma biber", "🫑"], ["dolmalık", "🫑"], ["domates", "🍅"], ["patlıcan", "🍆"], ["biber", "🌶️"], ["salatalık", "🥒"], ["hıyar", "🥒"], ["kabak", "🥒"], ["balkabağı", "🎃"], ["havuç", "🥕"], ["tatlı patates", "🍠"], ["patates", "🥔"], ["soğan", "🧅"], ["sarımsak", "🧄"], ["mısır", "🌽"], ["brokoli", "🥦"], ["karnabahar", "🥦"], ["mantar", "🍄"], ["marul", "🥬"], ["ıspanak", "🥬"], ["lahana", "🥬"], ["roka", "🥬"], ["semizotu", "🥬"], ["kereviz", "🥬"], ["pırasa", "🥬"], ["enginar", "🥬"], ["maydanoz", "🌿"], ["dereotu", "🌿"], ["nane", "🌿"], ["fasulye", "🌱"], ["bezelye", "🌱"], ["bakla", "🌱"], ["bamya", "🌱"], ["turp", "🥕"], ["pancar", "🥕"], ["zeytin", "🫒"], ["elma", "🍎"], ["armut", "🍐"], ["ayva", "🍐"], ["portakal", "🍊"], ["mandalina", "🍊"], ["greyfurt", "🍊"], ["limon", "🍋"], ["muz", "🍌"], ["üzüm", "🍇"], ["çilek", "🍓"], ["kiraz", "🍒"], ["vişne", "🍒"], ["şeftali", "🍑"], ["kayısı", "🍑"], ["erik", "🍑"], ["nektarin", "🍑"], ["karpuz", "🍉"], ["kavun", "🍈"], ["nar", "🍎"], ["incir", "🍇"], ["kivi", "🥝"], ["ananas", "🍍"], ["mango", "🥭"], ["avokado", "🥑"], ["hindistan", "🥥"], ["böğürtlen", "🫐"], ["ahududu", "🫐"], ["yaban mersini", "🫐"], ["dut", "🫐"], ["fındık", "🥜"], ["ceviz", "🥜"], ["badem", "🥜"], ["fıstık", "🥜"], ["kestane", "🌰"], ["bal", "🍯"], ["yumurta", "🥚"], ["süt", "🥛"]];
+var EMJ=[["balık", "🐟"], ["balığı", "🐟"], ["yumurta", "🥚"], ["peynir", "🧀"], ["çökelek", "🧀"], ["tereyağ", "🧈"], ["yoğur", "🥛"], ["ayran", "🥛"], ["kefir", "🥛"], ["kaymak", "🥛"], ["dolma biber", "🫑"], ["dolmalık", "🫑"], ["domates", "🍅"], ["patlıcan", "🍆"], ["biber", "🌶️"], ["salatalık", "🥒"], ["hıyar", "🥒"], ["kabak", "🥒"], ["balkabağı", "🎃"], ["havuç", "🥕"], ["tatlı patates", "🍠"], ["patates", "🥔"], ["soğan", "🧅"], ["sarımsak", "🧄"], ["mısır", "🌽"], ["brokoli", "🥦"], ["karnabahar", "🥦"], ["mantar", "🍄"], ["marul", "🥬"], ["ıspanak", "🥬"], ["lahana", "🥬"], ["roka", "🥬"], ["semizotu", "🥬"], ["kereviz", "🥬"], ["pırasa", "🥬"], ["enginar", "🥬"], ["maydanoz", "🌿"], ["dereotu", "🌿"], ["nane", "🌿"], ["fasulye", "🌱"], ["bezelye", "🌱"], ["bakla", "🌱"], ["bamya", "🌱"], ["turp", "🥕"], ["pancar", "🥕"], ["zeytin", "🫒"], ["elma", "🍎"], ["armut", "🍐"], ["ayva", "🍐"], ["portakal", "🍊"], ["mandalina", "🍊"], ["greyfurt", "🍊"], ["limon", "🍋"], ["muz", "🍌"], ["üzüm", "🍇"], ["çilek", "🍓"], ["kiraz", "🍒"], ["vişne", "🍒"], ["şeftali", "🍑"], ["kayısı", "🍑"], ["erik", "🍑"], ["nektarin", "🍑"], ["karpuz", "🍉"], ["kavun", "🍈"], ["nar", "🍎"], ["incir", "🍇"], ["kivi", "🥝"], ["ananas", "🍍"], ["mango", "🥭"], ["avokado", "🥑"], ["hindistan", "🥥"], ["böğürtlen", "🫐"], ["ahududu", "🫐"], ["yaban mersini", "🫐"], ["dut", "🫐"], ["fındık", "🥜"], ["ceviz", "🥜"], ["badem", "🥜"], ["fıstık", "🥜"], ["kestane", "🌰"], ["yumurta", "🥚"], ["süt", "🥛"]];
 function pe(p){var t=String(p.n||"").toLocaleLowerCase("tr");for(var i=0;i<EMJ.length;i++)if(t.indexOf(EMJ[i][0])>-1)return EMJ[i][1];return p.e=="🍑"?"🍎":p.e}
 function lock(id){return orders.some(function(o){return(o.st||0)<3&&(o.appt||[]).length&&(o.items||[]).some(function(i){return i.pid==id})})}
 var SRV=false;
 function stk(p){return typeof p.s==="number"?'<span class="tag">Stok: '+p.s+' '+(p.u||"kg")+'</span>':""}
 function stockBad(){var m="";Object.keys(cart).forEach(function(k){var p=P.filter(function(x){return x.id==k})[0];if(!m&&p&&typeof p.s==="number"&&cart[k]>p.s)m="Stok yetersiz: "+p.n+" (kalan "+p.s+" "+(p.u||"kg")+")"});return m}
 function takeStock(it){if(SRV)return;it.forEach(function(x){var p=P.filter(function(y){return y.id==x.pid})[0];if(!p||typeof p.s!=="number")return;var ns=Math.max(0,p.s-x.q);if(DB)DB.collection("products").doc(String(p.id)).update({s:ns}).catch(function(){toast("Stok güncellenemedi")});else p.s=ns})}
-var PRD=[["Domates", "Sebze"], ["Patlıcan", "Sebze"], ["Biber", "Sebze"], ["Dolmalık Biber", "Sebze"], ["Salatalık", "Sebze"], ["Kabak", "Sebze"], ["Balkabağı", "Sebze"], ["Havuç", "Sebze"], ["Patates", "Sebze"], ["Tatlı Patates", "Sebze"], ["Soğan", "Sebze"], ["Taze Soğan", "Sebze"], ["Sarımsak", "Sebze"], ["Mısır", "Sebze"], ["Brokoli", "Sebze"], ["Karnabahar", "Sebze"], ["Mantar", "Sebze"], ["Marul", "Sebze"], ["Ispanak", "Sebze"], ["Lahana", "Sebze"], ["Karalahana", "Sebze"], ["Pazı", "Sebze"], ["Roka", "Sebze"], ["Semizotu", "Sebze"], ["Kereviz", "Sebze"], ["Pırasa", "Sebze"], ["Enginar", "Sebze"], ["Kuşkonmaz", "Sebze"], ["Maydanoz", "Sebze"], ["Dereotu", "Sebze"], ["Nane", "Sebze"], ["Fasulye", "Sebze"], ["Bezelye", "Sebze"], ["Bakla", "Sebze"], ["Börülce", "Sebze"], ["Bamya", "Sebze"], ["Turp", "Sebze"], ["Pancar", "Sebze"], ["Elma", "Meyve"], ["Armut", "Meyve"], ["Ayva", "Meyve"], ["Portakal", "Meyve"], ["Mandalina", "Meyve"], ["Greyfurt", "Meyve"], ["Limon", "Meyve"], ["Muz", "Meyve"], ["Üzüm", "Meyve"], ["Çilek", "Meyve"], ["Kiraz", "Meyve"], ["Vişne", "Meyve"], ["Şeftali", "Meyve"], ["Kayısı", "Meyve"], ["Erik", "Meyve"], ["Nektarin", "Meyve"], ["Karpuz", "Meyve"], ["Kavun", "Meyve"], ["Nar", "Meyve"], ["İncir", "Meyve"], ["Kivi", "Meyve"], ["Ananas", "Meyve"], ["Mango", "Meyve"], ["Avokado", "Meyve"], ["Böğürtlen", "Meyve"], ["Ahududu", "Meyve"], ["Yaban Mersini", "Meyve"], ["Dut", "Meyve"], ["Hurma", "Meyve"], ["Muşmula", "Meyve"], ["Kızılcık", "Meyve"], ["Yenidünya", "Meyve"], ["Zeytin", "Meyve"], ["Çiçek Balı", "Bal", "kg"], ["Çam Balı", "Bal", "kg"], ["Kestane Balı", "Bal", "kg"], ["Ihlamur Balı", "Bal", "kg"], ["Kekik Balı", "Bal", "kg"], ["Narenciye Balı", "Bal", "kg"], ["Ayçiçek Balı", "Bal", "kg"], ["Yayla Balı", "Bal", "kg"], ["Karakovan Balı", "Bal", "kg"], ["Petek Bal", "Bal", "kg"], ["Süzme Bal", "Bal", "kg"], ["Polen", "Bal", "kg"]];
+var PRD=[["Domates", "Sebze"], ["Patlıcan", "Sebze"], ["Biber", "Sebze"], ["Dolmalık Biber", "Sebze"], ["Salatalık", "Sebze"], ["Kabak", "Sebze"], ["Balkabağı", "Sebze"], ["Havuç", "Sebze"], ["Patates", "Sebze"], ["Tatlı Patates", "Sebze"], ["Soğan", "Sebze"], ["Taze Soğan", "Sebze"], ["Sarımsak", "Sebze"], ["Mısır", "Sebze"], ["Brokoli", "Sebze"], ["Karnabahar", "Sebze"], ["Mantar", "Sebze"], ["Marul", "Sebze"], ["Ispanak", "Sebze"], ["Lahana", "Sebze"], ["Karalahana", "Sebze"], ["Pazı", "Sebze"], ["Roka", "Sebze"], ["Semizotu", "Sebze"], ["Kereviz", "Sebze"], ["Pırasa", "Sebze"], ["Enginar", "Sebze"], ["Kuşkonmaz", "Sebze"], ["Maydanoz", "Sebze"], ["Dereotu", "Sebze"], ["Nane", "Sebze"], ["Fasulye", "Sebze"], ["Bezelye", "Sebze"], ["Bakla", "Sebze"], ["Börülce", "Sebze"], ["Bamya", "Sebze"], ["Turp", "Sebze"], ["Pancar", "Sebze"], ["Elma", "Meyve"], ["Armut", "Meyve"], ["Ayva", "Meyve"], ["Portakal", "Meyve"], ["Mandalina", "Meyve"], ["Greyfurt", "Meyve"], ["Limon", "Meyve"], ["Muz", "Meyve"], ["Üzüm", "Meyve"], ["Çilek", "Meyve"], ["Kiraz", "Meyve"], ["Vişne", "Meyve"], ["Şeftali", "Meyve"], ["Kayısı", "Meyve"], ["Erik", "Meyve"], ["Nektarin", "Meyve"], ["Karpuz", "Meyve"], ["Kavun", "Meyve"], ["Nar", "Meyve"], ["İncir", "Meyve"], ["Kivi", "Meyve"], ["Ananas", "Meyve"], ["Mango", "Meyve"], ["Avokado", "Meyve"], ["Böğürtlen", "Meyve"], ["Ahududu", "Meyve"], ["Yaban Mersini", "Meyve"], ["Dut", "Meyve"], ["Hurma", "Meyve"], ["Muşmula", "Meyve"], ["Kızılcık", "Meyve"], ["Yenidünya", "Meyve"], ["Zeytin", "Meyve"]];
 function prdo(){var h="";["Sebze","Meyve"].forEach(function(c){h+='<optgroup label="'+T(c)+'">'+PRD.filter(function(x){return x[1]==c}).map(function(x){return '<option value="'+x[0]+'">'+x[0]+'</option>'}).join("")+'</optgroup>'});return h}
 function prdFind(t){t=String(t||"").trim().toLocaleLowerCase("tr");for(var i=0;i<PRD.length;i++)if(PRD[i][0].toLocaleLowerCase("tr")==t)return PRD[i];return null}
 function syncCat(){var b=prdFind(document.getElementById("an").value),k=document.getElementById("ak");if(b)k.value=b[1]}
-var BADV=/salça|suyu|sos|reçel|turşu|konserve|pekmez|şurup|kurusu|marmelat|yağı|\\bbal\\b|süt|yumurta|peynir|tavuk/i;
+var BADV=/salça|suyu|sos|reçel|turşu|konserve|pekmez|şurup|kurusu|marmelat|yağı|süt|yumurta|peynir|tavuk/i;
 function nz(t){return String(t||"").toLocaleLowerCase("tr").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ü/g,"u")}
-function pic(x){return pe({n:x[0],e:x[1]=="Meyve"?"🍎":x[1]==DAIRY?"🥛":x[1]=="Yumurta"?"🥚":x[1]=="Bal"?"🍯":x[1]=="Taze Balık"?"🐟":"🥬"})}
-function prdSearch(q){document.getElementById("an").value="";unitSync(null);var g=document.getElementById("asg"),n=nz(q).trim();if(!n){g.innerHTML='<div class="sub">Aramak için yazın.</div>';trDom();return}var r=PRD.filter(function(x){return nz(x[0]).indexOf(n)>-1}).sort(function(a,b){return(nz(a[0]).indexOf(n)==0?0:1)-(nz(b[0]).indexOf(n)==0?0:1)}).slice(0,8);g.innerHTML=r.length?r.map(function(x){return '<div class="opt" style="cursor:pointer" onclick="prdPick('+PRD.indexOf(x)+')"><span>'+pic(x)+'</span><span style="flex:1">'+x[0]+'</span><span class="sub">'+T(x[1])+'</span></div>'}).join(""):'<div class="sub">Listede bulunamadı. Sebze, meyve ve bal eklenebilir.</div>';trDom()}
+function pic(x){return pe({n:x[0],e:x[1]=="Meyve"?"🍎":x[1]==DAIRY?"🥛":x[1]=="Yumurta"?"🥚":x[1]=="Taze Balık"?"🐟":"🥬"})}
+function prdSearch(q){document.getElementById("an").value="";unitSync(null);var g=document.getElementById("asg"),n=nz(q).trim();if(!n){g.innerHTML='<div class="sub">Aramak için yazın.</div>';trDom();return}var r=PRD.filter(function(x){return nz(x[0]).indexOf(n)>-1}).sort(function(a,b){return(nz(a[0]).indexOf(n)==0?0:1)-(nz(b[0]).indexOf(n)==0?0:1)}).slice(0,8);g.innerHTML=r.length?r.map(function(x){return '<div class="opt" style="cursor:pointer" onclick="prdPick('+PRD.indexOf(x)+')"><span>'+pic(x)+'</span><span style="flex:1">'+x[0]+'</span><span class="sub">'+T(x[1])+'</span></div>'}).join(""):'<div class="sub">Listede bulunamadı. Sebze, meyve eklenebilir.</div>';trDom()}
 function prdSet(b){document.getElementById("an").value=b[0];document.getElementById("asr").value=b[0];document.getElementById("ak").value=b[1];document.getElementById("asg").innerHTML='<div class="opt on">'+pic(b)+' '+b[0]+' · '+T(b[1])+' ✓</div>';unitSync(b)}
 function prdPick(i){prdSet(PRD[i])}
 function setSt(id,st){var o=orders.filter(function(x){return x.id==id})[0];if(!o||!(st>o.st))return;if(!(o.items||[]).some(function(i){return i.o===me})){toast("Sadece çiftçi durumu güncelleyebilir");return}if(DB){DB.collection("orders").doc(String(id)).update({st:st}).then(function(){toast("Durum güncellendi ✓")}).catch(function(){toast("Güncellenemedi")})}else{o.st=st;render()}}
@@ -496,7 +496,7 @@ function ks(){var i=document.getElementById("q"),pos=i.selectionStart;render();i
 function vc(){if(!cn())return '<div class="empty">🛒<br>Sepetiniz boş</div>';if(!P.length)return '<div class="empty">Sepet yükleniyor…</div>';var hd=cartNP();if(hd&&pyo())dl="Çiftçiden hazır kasa alma";
 var items=Object.keys(cart).map(function(k){return P.filter(function(x){return x.id==k})[0]}).map(card).join("");
 var opts=[["Çiftçiden hazır kasa alma",0,"Çiftçi siparişinizi hazır kasada hazırlar, siz teslim alırsınız. Ücreti çiftçi belirler."],["Tarlaya gidip kendin topla",0,"Tarlaya gidip ürünü kendiniz hasat edersiniz"]];var ds=dl=="Çiftçiden hazır kasa alma"?kf().tot:0;
-return '<h2>Sepet</h2>'+items+'<h2>Teslimat</h2>'+opts.map(function(o){if(hd&&o[0]=="Tarlaya gidip kendin topla")return '<div class="opt" style="opacity:.6"><span style="flex:1">'+o[0]+'<br><span class="sub">'+"Sepette bal varken kullanılamaz: bal satıcıdan teslim alınır."+'</span></span></div>';return '<div class="opt '+(o[0]==dl?"on":"")+'" onclick="dl=\''+o[0]+'\';render()"><span style="flex:1">'+o[0]+'<br><span class="sub">'+o[2]+'</span></span><b>'+(o[0]=="Çiftçiden hazır kasa alma"?(kf().ok?(kf().tot?tl(kf().tot):"Ücretsiz"):"Sunulmuyor"):"Ücretsiz")+'</b></div>'}).join("")+'<div class="row"><span>Toplam</span><span class="pr">'+tl(ct()+ds)+'</span></div>'+(KSX()?'<div class="sub" style="margin-top:8px">Sepetinizdeki bazı çiftçiler hazır kasa sunmuyor. Başka bir teslimat seçin.</div>':'')+'<button class="btn big"'+(KSX()?' disabled style="opacity:.5"':'')+' onclick="'+(pyo()?'toAppt()':'order('+ds+')')+'">'+(pyo()?'Randevu seç':'Siparişi tamamla')+'</button>'}
+return '<h2>Sepet</h2>'+items+'<h2>Teslimat</h2>'+opts.map(function(o){if(hd&&o[0]=="Tarlaya gidip kendin topla")return '<div class="opt" style="opacity:.6"><span style="flex:1">'+o[0]+'<br><span class="sub">'+"?r?nler haz?r kasa ile teslim al?namaz."+'</span></span></div>';return '<div class="opt '+(o[0]==dl?"on":"")+'" onclick="dl=\''+o[0]+'\';render()"><span style="flex:1">'+o[0]+'<br><span class="sub">'+o[2]+'</span></span><b>'+(o[0]=="Çiftçiden hazır kasa alma"?(kf().ok?(kf().tot?tl(kf().tot):"Ücretsiz"):"Sunulmuyor"):"Ücretsiz")+'</b></div>'}).join("")+'<div class="row"><span>Toplam</span><span class="pr">'+tl(ct()+ds)+'</span></div>'+(KSX()?'<div class="sub" style="margin-top:8px">Sepetinizdeki bazı çiftçiler hazır kasa sunmuyor. Başka bir teslimat seçin.</div>':'')+'<button class="btn big"'+(KSX()?' disabled style="opacity:.5"':'')+' onclick="'+(pyo()?'toAppt()':'order('+ds+')')+'">'+(pyo()?'Randevu seç':'Siparişi tamamla')+'</button>'}
 function order(ds){var bad=stockBad();if(bad){toast(bad);return}var it=Object.keys(cart).map(function(k){var p=P.filter(function(x){return x.id==k})[0];return{pid:p.id,q:cart[k],p:p.p,o:p.owner||"",k:p.owner||p.f,n:p.n}});var fs=[],sn={},kk=dl=="Çiftçiden hazır kasa alma"?kf():null;if(kk&&!kk.ok){toast("Bazı çiftçiler hazır kasa sunmuyor");return}if(kk){ds=kk.tot;it.forEach(function(x){if(!sn[x.k]){sn[x.k]=1;fs.push({o:x.o,f:kk.per[x.k]||0})}})}var o={id:Date.now(),t:ct()+ds,n:cn(),dl:dl,st:0,buyer:me||"",bn:(typeof PN!=="undefined"&&PN)||rvn||"",items:it,fees:fs,appt:pyo()?fl().map(function(f){var a=ap[f.k];return{k:f.k,n:f.n,o:f.o,d:a.d,t:a.t}}):[]};if(DB){DB.collection("orders").doc(String(o.id)).set(o).catch(function(){toast("Sipariş kaydedilemedi")})}else orders.unshift(o);takeStock(it);cart={};ap={};view="o";toast("Siparişiniz çiftçiye iletildi ✓");render()}
 var steps=["Onay bekliyor","Hazırlanıyor","Teslime hazır","Teslim edildi"];
 function vo(){var orders=myo();if(!orders.length)return '<div class="empty">📦<br>Henüz siparişiniz yok</div>';
@@ -512,9 +512,9 @@ function vmode(){var rl=ROLE=="Çiftçi"?'🌾 '+"Çiftçi":'🧺 '+"Tüketici";
   +'<h2>'+"Fotoğraf denetimi"+'</h2><div class="sub">'+"Filtre modu, ilan fotoğraflarının doğruluğunu eleştirel gözle denetler."+'</div><button class="btn o big" style="margin-top:8px" onclick="fltMode()">'+(fm=="Filtre"?'← '+"Kendi ekranıma dön"+' ('+rl+')':'🔎 '+"Denetim (Filtre) modunu aç")+'</button>'}
 function vf(){var m=P.filter(mine);return '<h2>Ürünlerim</h2>'+pfHint()+clmBanner()+(m.length?'<div class="grid">'+m.map(function(p){return '<div class="card"><div class="em" style="cursor:pointer" onclick="openP('+p.id+')">'+eh(p)+'</div><div class="in"><h3 style="cursor:pointer" onclick="openP('+p.id+')">'+esc(p.n)+'</h3><div class="sub">Stok: '+p.s+' '+p.u+' · '+tl(p.p)+'</div>'+fvOwn(p)+(p.s<=0?'<span class="tag w">⚠️ Stok bitti, güncelleyin</span>':'')+'<div class="row"><input id="st'+p.id+'" type="number" inputmode="decimal" min="0" value="'+esc(stv[p.id]||"")+'" oninput="stv['+p.id+']=this.value" placeholder="Yeni stok ('+p.u+')" style="flex:1"><button class="btn" onclick="setStock('+p.id+')">Stoğu güncelle</button></div><details style="margin-top:8px"'+(dsOpen==p.id?' open':'')+' ontoggle="dsTog(this,'+p.id+')"><summary style="cursor:pointer;color:var(--pr);font-size:14px;font-weight:600">📝 '+(p.ds?"Açıklamayı düzenle":"Açıklama ekle")+'</summary><textarea id="ds'+p.id+'" maxlength="500" style="margin-top:6px" oninput="dsv['+p.id+']=this.value;dsCnt(this,\'dsc'+p.id+'\')">'+esc(dsv[p.id]!=null?dsv[p.id]:(p.ds||""))+'</textarea><div class="row" style="justify-content:space-between;align-items:center"><span class="sub" id="dsc'+p.id+'">'+(dsv[p.id]!=null?dsv[p.id]:(p.ds||"")).length+'/500</span><button class="btn" onclick="setDesc('+p.id+')">'+"Açıklamayı kaydet"+'</button></div></details><details style="margin-top:6px"'+(csOpen==p.id?' open':'')+' ontoggle="csTg(this,'+p.id+')"><summary style="cursor:pointer;color:var(--pr);font-size:14px;font-weight:600">🕒 '+"Randevu saatleri"+(csHas(p)?' <span class="sub">('+"kısıtlı"+')</span>':'')+'</summary><div class="sub" style="margin-top:4px">'+"Gün seçip müsait olmadığınız saatlere dokunarak kapatın."+'</div><div id="cse'+p.id+'">'+csEd(csSt(p.id),p.id)+'</div><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" onclick="setCs('+p.id+')">'+"Saatleri kaydet"+'</button></div></details>'+(lock(p.id)?'<div><span class="tag w" style="margin-top:8px">📅 Randevu var, silinemez</span></div>':'<button class="btn o" style="margin-top:8px'+(cdel==p.id?';color:var(--wa);border-color:var(--wa)':'')+'" onclick="rm('+p.id+')">'+(cdel==p.id?'Emin misiniz? Evet, sil':'İlanı sil')+'</button>')+'</div></div>'}).join("")+'</div>':'<div class="empty">🌱<br>Henüz ürün eklemediniz.<br>“Ürün Ekle” sekmesinden başlayın.</div>')}
 function rm(id){if(lock(id)){cdel=0;toast("Bu ilan için alınmış randevu var, silinemez");render();return}if(cdel!=id){cdel=id;render();setTimeout(function(){if(cdel==id){cdel=0;render()}},4000);return}cdel=0;if(DB){DB.collection("products").doc(String(id)).delete().then(function(){toast("İlan silindi ✓")}).catch(function(e){toast(e&&e.message&&/randevu/.test(e.message)?"Bu ilan için alınmış randevu var, silinemez":"Silinemedi")})}else{P=P.filter(function(p){return p.id!=id});toast("İlan silindi ✓");render()}}
-function va(){return '<h2>Yeni ürün ekle</h2><label>Ürün fotoğrafı</label><div class="ph" style="position:relative"><div id="phb" style="width:100%;text-align:center">'+phv()+'</div><input type="file" id="pf" accept="image/*" onchange="pick(this)" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0"></div>'+(photo?'<button class="btn o" style="margin-top:8px" onclick="clr()">Fotoğrafı kaldır</button>':'')+'<div id="aib">'+aiv()+'</div><label>Ürün (sebze, meyve, bal)</label><input id="asr" placeholder="Ürün ara… (örn. dom)" autocomplete="off" oninput="prdSearch(this.value)"><input type="hidden" id="an"><div id="asg" style="margin-top:6px"><div class="sub">Aramak için yazın.</div></div><label>Çeşit / yöre (isteğe bağlı)</label><input id="acv" maxlength="24" placeholder="Örn. Çarliston"><label>Kategori (otomatik)</label><select id="ak" disabled><option value="Sebze">Sebze</option><option value="Meyve">Meyve</option><option value="Süt Ürünleri">Süt Ürünleri</option><option value="Yumurta">Yumurta</option><option value="Bal">Bal</option><option value="Taze Balık">Taze Balık</option></select><label id="lqt" for="as">Miktar (kg)</label><input id="as" type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="100"><label id="lpr" for="ap">Fiyat (₺/kg)</label><input id="ap" type="number" inputmode="decimal" min="0.5" max="100000" step="any" placeholder="15"><div class="sub" id="phint" style="margin-top:4px"></div>'+dairyBlock()+'<label>Hazır kasa ücreti (₺, boş bırakırsanız sunulmaz)</label><input id="akp" type="number" inputmode="decimal" min="0" max="5000" step="any" placeholder="Örn. 20"><label for="ads">'+"İlan açıklaması (isteğe bağlı)"+'</label><textarea id="ads" maxlength="500" oninput="dsCnt(this,\'adsc\')" placeholder="'+"Örn. İlaçsız yetiştirildi, dün toplandı. Tarladan kendiniz de alabilirsiniz. Hafta içi 17:00\'den sonra uygunum."+'"></textarea><div class="sub" id="adsc" style="text-align:right">0/500</div><label>🕒 '+"Randevu saatleri"+'</label><div class="sub">'+"Müşteriler \"Tarlaya gidip kendin topla\" seçince bu saatlerden randevu alır. Müsait olmadığınız saatlere dokunarak kapatın; günlere göre kapatmak için önce günü seçin."+'</div><div id="acs">'+csEd(ACS,"f")+'</div>'+ilForm()+'<label>Köy / mahalle (isteğe bağlı)</label><input id="akoy" placeholder="Örn. Karaağaç"><label>Konum (haritada)</label><div id="locb">'+locv()+'</div><div id="pmap"></div><div class="opt" id="adrow" style="margin-top:12px"><input type="checkbox" id="ad" style="width:auto" checked><span>Şekli/boyu standart dışı (kusurlu ama lezzetli)</span></div><div class="sub" id="vmsg" role="status" style="margin-top:8px;color:var(--bad)"></div><button class="btn big" onclick="sv()">Yayınla</button>'}
+function va(){return '<h2>Yeni ürün ekle</h2><label>Ürün fotoğrafı</label><div class="ph" style="position:relative"><div id="phb" style="width:100%;text-align:center">'+phv()+'</div><input type="file" id="pf" accept="image/*" onchange="pick(this)" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0"></div>'+(photo?'<button class="btn o" style="margin-top:8px" onclick="clr()">Fotoğrafı kaldır</button>':'')+'<div id="aib">'+aiv()+'</div><label>Ürün (sebze, meyve)</label><input id="asr" placeholder="Ürün ara… (örn. dom)" autocomplete="off" oninput="prdSearch(this.value)"><input type="hidden" id="an"><div id="asg" style="margin-top:6px"><div class="sub">Aramak için yazın.</div></div><label>Çeşit / yöre (isteğe bağlı)</label><input id="acv" maxlength="24" placeholder="Örn. Çarliston"><label>Kategori (otomatik)</label><select id="ak" disabled><option value="Sebze">Sebze</option><option value="Meyve">Meyve</option><option value="Süt Ürünleri">Süt Ürünleri</option><option value="Yumurta">Yumurta</option><option value="Taze Balık">Taze Balık</option></select><label id="lqt" for="as">Miktar (kg)</label><input id="as" type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="100"><label id="lpr" for="ap">Fiyat (₺/kg)</label><input id="ap" type="number" inputmode="decimal" min="0.5" max="100000" step="any" placeholder="15"><div class="sub" id="phint" style="margin-top:4px"></div>'+dairyBlock()+'<label>Hazır kasa ücreti (₺, boş bırakırsanız sunulmaz)</label><input id="akp" type="number" inputmode="decimal" min="0" max="5000" step="any" placeholder="Örn. 20"><label for="ads">'+"İlan açıklaması (isteğe bağlı)"+'</label><textarea id="ads" maxlength="500" oninput="dsCnt(this,\'adsc\')" placeholder="'+"Örn. İlaçsız yetiştirildi, dün toplandı. Tarladan kendiniz de alabilirsiniz. Hafta içi 17:00\'den sonra uygunum."+'"></textarea><div class="sub" id="adsc" style="text-align:right">0/500</div><label>🕒 '+"Randevu saatleri"+'</label><div class="sub">'+"Müşteriler \"Tarlaya gidip kendin topla\" seçince bu saatlerden randevu alır. Müsait olmadığınız saatlere dokunarak kapatın; günlere göre kapatmak için önce günü seçin."+'</div><div id="acs">'+csEd(ACS,"f")+'</div>'+ilForm()+'<label>Köy / mahalle (isteğe bağlı)</label><input id="akoy" placeholder="Örn. Karaağaç"><label>Konum (haritada)</label><div id="locb">'+locv()+'</div><div id="pmap"></div><div class="opt" id="adrow" style="margin-top:12px"><input type="checkbox" id="ad" style="width:auto" checked><span>Şekli/boyu standart dışı (kusurlu ama lezzetli)</span></div><div class="sub" id="vmsg" role="status" style="margin-top:8px;color:var(--bad)"></div><button class="btn big" onclick="sv()">Yayınla</button>'}
 function sv(){if(fltGate())return;var n=document.getElementById("an").value.trim(),s=+document.getElementById("as").value,p=+document.getElementById("ap").value;if(!n&&document.getElementById("asr").value.trim()){toast("Listeden bir ürün seçin");return}if(!n||!s||!p){toast("Ad, miktar ve fiyat gerekli");return}var bs=prdFind(n);if(!bs){toast("Sadece listedeki ürünler eklenebilir");return}if(valGate(bs,s,p))return;var cv=document.getElementById("acv").value.trim();if(cv&&(cv.length>24||!/^[\p{L}\s.-]+$/u.test(cv)||BADV.test(cv))){toast("Çeşit alanına sadece çeşit veya yöre adı yazın");return}n=cv?cv+" "+bs[0]:bs[0];if(!locOK()){toast("Lütfen ilçe seçin");return}
-var em=pe({n:n,e:{Sebze:"🥬",Meyve:"🍎",Koli:"🧺","Süt Ürünleri":"🥛",Yumurta:"🥚",Bal:"🍯","Taze Balık":"🐟"}[document.getElementById("ak").value]});
+var em=pe({n:n,e:{Sebze:"🥬",Meyve:"🍎","Süt Ürünleri":"🥛",Yumurta:"🥚","Taze Balık":"🐟"}[document.getElementById("ak").value]});
 var o={id:Date.now(),e:em,img:photo,n:n,f:(myP.farm||myP.name||"Benim Çiftliğim"),v:place(),k:document.getElementById("ak").value,p:p,s:s,h:"Bugün",d:!isNPc(bs[1])&&document.getElementById("ad").checked?1:0,u:bs[2]||"kg",owner:me||"",mine:1,b:bs[0]};var kv=document.getElementById("akp").value;if(kv!=="")o.kp=Math.max(0,+kv);else if(isNPc(bs[1]))o.kp=0;var sk=document.getElementById("askt");if(sk&&sk.value&&isNPc(bs[1]))o.skt=sk.value;var dse=document.getElementById("ads"),dsx=dsClean(dse&&dse.value);if(dsx)o.ds=dsx;var csx=csOut(ACS);if(csx.cs.length)o.cs=csx.cs;if(Object.keys(csx.cw).length)o.cw=csx.cw;ACS=csNew(null);var cc=selC();o.lat=ploc?ploc.lat:cc[0];o.lng=ploc?ploc.lng:cc[1];o.ap=ploc?0:1;ploc=null;fltAttach(o);calRec(bs[0],s);if(DB){DB.collection("products").doc(String(o.id)).set(o).catch(function(){toast("Kaydedilemedi")})}else P.unshift(o);photo="";pblob=null;est=null;pfv=null;toast("Ürün yayında ✓");view="f";render()}
 function vg(){var e=earn(),t=e[0];return '<h2>Kazanç</h2><div class="stat"><div><b>'+tl(t+e[2])+'</b><span class="sub">Toplam kazanç</span></div><div><b>'+e[1]+'</b><span class="sub">Sipariş</span></div><div><b>'+P.filter(mine).length+'</b><span class="sub">Aktif ürün</span></div><div><b>'+na()+'</b><span class="sub">Bekleyen sipariş</span></div></div>'+'<div class="sub" style="margin-top:12px">'+(e[2]?'Bunun '+tl(e[2])+' kısmı hazır kasa ücretidir.':'')+'</div>'}
 function render(){cartPersist();var v={d:vd,c:vc,o:vo,m:vm,f:vf,a:va,g:vg,r:vr,p:vp,k:vk,i:vi,x:vx,u:vu,q:vq,t:vt}[view]();var m=document.getElementById("main");var st=m.scrollTop;m.innerHTML=v;m.scrollTop=st;document.getElementById("nav").innerHTML=nav();document.getElementById("sub").textContent=fm=="Çiftçi"?"Çiftçi paneli":fm=="Filtre"?"Fotoğraf denetimi":"Tarladan sofraya, aracısız";trDom();if(view=="k")mapK();if(view=="x")camDraw();}
@@ -549,11 +549,13 @@ function locFilter(){var ci={},cd={};P.forEach(function(p){var i=prov(p);if(!i)r
    +(dil?'<select id="qd2" aria-label="'+"İlçe"+'" onchange="dilce=this.value;render()" style="margin-top:8px"><option value="">'+"Tüm ilçeler"+' · '+dil+'</option>'+ilceOpts(dil,dilce,cd)+'</select>':"")}
 function locMatch(p){return(!dil||prov(p)==dil)&&(!dilce||dist(p)==dilce)}
 function pfLoc(q){return[q.dist,q.il||(q.dist?"Ankara":"")].filter(Boolean).join("/")}
-/* ================= KAMERA: periyodik kayıt + yapay zekâ kare analizi ================= */
+/* ================= KAMERA: periyodik kayıt + dosya metadata incelemesi ================= */
 function L3(a){return a}
 
 var CAMOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(document.featurePolicy&&document.featurePolicy.allowsFeature&&!document.featurePolicy.allowsFeature("camera"));
-var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,useAi:true,skipSame:true,target:"",n:0,sig:null,msg:"",vfile:null,pfiles:[],aiN:0,aiMax:60,pause:0,run:0};
+var CAM={src:CAMOK?"live":"video",iv:30,on:false,stream:null,timer:null,dev:"",devs:[],shots:[],log:[],busy:false,skipSame:true,n:0,sig:null,msg:"",vfile:null,pfiles:[],run:0};
+var CAM_WORKER_URL="https://hasatkoprusu-signer.efe-eryigit-formal.workers.dev";
+var CAM_SCORER_URL="https://hasatkoprusu-scorer.efe-eryigit-formal.workers.dev";
 var camV=document.createElement("video");camV.muted=true;camV.playsInline=true;camV.setAttribute("playsinline","");camV.style.cssText="width:100%;max-height:260px;display:block;background:#000;object-fit:contain";
 var IVS=[[5,"5 sn"],[10,"10 sn"],[30,"30 sn"],[60,"1 dk"],[300,"5 dk"],[900,"15 dk"]];
 
@@ -566,42 +568,34 @@ function camFrame(el,max){var w=el.videoWidth||el.naturalWidth||el.width,h=el.vi
 function camDiff(a,b){if(!a||!b)return 1;var t=0;for(var i=0;i<a.length;i++)t+=Math.abs(a[i]-b[i]);return t/a.length/255}
 function camImg(url){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=url})}
 function camFind(id){return CAM.shots.filter(function(s){return s.id==id})[0]}
-function camTarget(){var p=P.filter(function(x){return String(x.id)==String(CAM.target)})[0];return p&&mine(p)?p:null}
 async function camShot(el,label,ts){var f=await camFrame(el);if(!f)return null;CAM.n++;
   var s={id:CAM.n,ts:ts||Date.now(),label:label||"",blob:f.blob,sig:f.sig,url:URL.createObjectURL(f.blob),st:"new",r:null,err:""};
   CAM.shots.unshift(s);while(CAM.shots.length>30){URL.revokeObjectURL(CAM.shots.pop().url)}camDraw();return s}
 
-/* --- yapay zekâ kare kontrolü (önceki Hasat Köprüsü yapıtındaki fotoğraf doğrulamasından uyarlandı) --- */
-async function camLimit(){try{var l=await ai.limits();return l&&l.images?Math.max(1,+l.images.maxCount||1):0}catch(e){return 0}}
-async function camCheck(blobs,tp){if(!ai)return null;var max=await camLimit();if(!max)return null;
-  var prompt='You check camera frames for "Hasat Köprüsü", a marketplace where farmers sell their own vegetables, fruit and honey directly to buyers. This frame was captured automatically by a farmer\'s camera pointed at a field, orchard, greenhouse, storage area, crates or honey jars. Fraud prevention matters: frames must be fresh, real camera images.\n'
-  +(tp?'Watched product declared by the farmer: "'+tp+'".':'No product was declared; identify the produce yourself.')
-  +'\nAssess:\n- ai_likelihood (0-100): probability the image is AI-generated, a 3D render, a stock/internet photo, a screenshot or a photo of a screen, rather than a fresh real camera image. Look at texture, lighting, physically impossible details, warped text, overly perfect produce, watermarks, UI elements.'
-  +'\n- urun: the produce visible, exactly one name from this list: '+PRD.map(function(x){return x[0]}).join(", ")+'. If no produce is visible use "Ürün görünmüyor".'
-  +'\n- matches_product (boolean): '+(tp?'the produce shown is plausibly the watched product.':'return true, no product was declared.')
-  +'\n- condition: "good", "fair" or "poor"; "none" when no produce is visible.'
-  +'\n- min and max: approximate total quantity of the visible produce in kg, as whole numbers. Use crates, sacks, bottles, containers, hands, trees and row spacing as scale references. Both 0 when no produce is visible.'
-  +'\n- guven: confidence of the quantity estimate, exactly one of "düşük", "orta", "yüksek".'
-  +'\n- reason: one short sentence in Turkish explaining the decision.'
-  +'\nReturn only JSON: {"ai_likelihood":number,"urun":string,"matches_product":boolean,"condition":string,"min":number,"max":number,"guven":string,"reason":string}';
-  return await ai.json(prompt,{images:blobs.slice(0,max),modelTier:"default",cache:false})}
-async function camAnalyze(s){if(!s)return;
-  if(!CAM.useAi){s.st="saved";camDraw();return}
-  if(!ai){s.st="noai";camDraw();return}
-  if(Date.now()<CAM.pause){s.st="wait";camDraw();return}
-  if(CAM.aiN>=CAM.aiMax){s.st="cap";camDraw();return}
-  if(CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
+/* --- Özgün fotoğrafları metadata Worker'ında incele; video/live kareleri yerelde tut. --- */
+async function camAnalyze(s,file){if(!s)return;
+  s.originalFile=file||null;
+  if(!file&&CAM.skipSame&&CAM.src!="video"&&CAM.sig&&camDiff(CAM.sig,s.sig)<0.02){s.st="same";camDraw();return}
   if(CAM.busy){s.st="skip";camDraw();return}
   CAM.busy=true;s.st="busy";camDraw();
-  try{var tp=camTarget(),r=await camCheck([s.blob],tp?String(tp.b||tp.n).replace(/["\n\r]/g," ").slice(0,60):"");
-    if(!r||typeof r!="object"){s.st="noai"}else{CAM.aiN++;CAM.sig=s.sig;
-      s.r={ai:Math.max(0,Math.min(100,Math.round(+r.ai_likelihood||0))),min:Math.max(0,Math.round(+r.min||0)),max:0,urun:String(r.urun||"").slice(0,40),cond:{good:1,fair:1,poor:1}[r.condition]?r.condition:"none",match:r.matches_product!==false,tg:!!tp,guven:{"düşük":1,"orta":1,"yüksek":1}[r.guven]?r.guven:"orta",reason:String(r.reason||"").slice(0,200)};
-      s.r.max=Math.max(s.r.min,Math.round(+r.max||0));if(s.r.max>0){var nr=estNarrow(s.r.min,s.r.max,s.r.guven);s.r.min=nr[0];s.r.max=nr[1]}s.st="done";camLog(s)}
-  }catch(e){var c=e&&e.code;if(c=="not_granted"){CAM.useAi=false;s.st="noai"}else if(c=="rate_limited"){CAM.pause=Date.now()+120000;s.st="wait"}else{s.st="err";s.err=String((e&&e.message)||"").slice(0,120)}}
+  try{var m=file?await fltMeta(file):null;
+    s.metadata=m;
+    s.r={source:file?"file":CAM.src,metaAvailable:!!m,hasExif:!!(m&&m.hasExif),camera:m&&m.camera||"",edit:m&&m.edit||"",markers:m&&m.markers||[],c2pa:!!(m&&m.c2pa),png:!!(m&&m.png),workerScore:null,workerVerdict:"",workerReason:"",workerMetadata:null};
+    if(file){
+      var checked=await camWorkerUploadAndScore(file),a=checked.analysis,wm=a.metadata;
+      s.workerPublicUrl=checked.publicUrl;s.objectKey=checked.objectKey;
+      s.r.workerScore=a.legitnessScore;
+      s.r.workerVerdict=a.verdict;
+      s.r.workerReason=String(a.reason||"").slice(0,300);
+      s.r.workerMetadata=wm;
+      if(wm){s.r.camera=wm.camera||s.r.camera;s.r.edit=wm.software||s.r.edit}
+    }
+    CAM.sig=s.sig;s.st="done";camLog(s)
+  }catch(e){s.st="err";s.err=String((e&&e.message)||"Metadata okunamadı.").slice(0,120)}
   CAM.busy=false;camDraw()}
 
-/* --- kayıt geçmişi: yalnızca sonuçlar, kişiye özel alanda (görüntü saklanmaz) --- */
-function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,urun:r.urun,min:r.min,max:r.max,cond:r.cond,ai:r.ai,match:r.match?1:0,reason:r.reason,src:CAM.src}).catch(function(){})}
+/* --- kayıt geçmişi: yalnızca metadata sonuçları kişiye özel alanda tutulur --- */
+function camLog(s){if(!DB||!me||!s.r)return;var r=s.r;DB.collection("data/users/"+UID).add({kind:"cam",ts:s.ts,source:r.source,metaAvailable:r.metaAvailable,hasExif:r.hasExif,camera:r.camera,edit:r.edit,markers:r.markers,c2pa:r.c2pa,png:r.png,workerScore:r.workerScore,workerVerdict:r.workerVerdict,workerReason:r.workerReason,workerMetadata:r.workerMetadata}).catch(function(){})}
 function camSub(){if(!DB||!me)return;try{DB.collection("data/users/"+UID).orderBy("ts","desc").limit(30).onSnapshot(function(s){CAM.log=s.docs.map(function(d){return d.data()}).filter(function(x){return x&&x.kind=="cam"});camDraw()},function(){})}catch(e){}}
 
 /* --- kaynaklar: canlı kamera, video dosyası, fotoğraf klasörü --- */
@@ -610,10 +604,10 @@ function camIv(n){CAM.iv=n;if(CAM.on&&CAM.src=="live"){clearInterval(CAM.timer);
 function camDev(v){CAM.dev=v;if(CAM.on&&CAM.src=="live"){camStop();camStart()}}
 function camVf(i){CAM.vfile=i.files[0]||null;CAM.msg="";render()}
 function camPf(i){CAM.pfiles=[].slice.call(i.files||[]).filter(function(f){return /^image\//.test(f.type)});CAM.msg="";render()}
-async function camOne(i){var f=i.files[0];i.value="";if(!f)return;var url=URL.createObjectURL(f);try{var im=await camImg(url),s=await camShot(im,f.name,Date.now());await camAnalyze(s)}catch(e){toast("Fotoğraf okunamadı")}finally{URL.revokeObjectURL(url)}}
+async function camOne(i){var f=i.files[0];i.value="";if(!f)return;var url=URL.createObjectURL(f);try{var im=await camImg(url),s=await camShot(im,f.name,Date.now());await camAnalyze(s,f)}catch(e){toast("Fotoğraf okunamadı")}finally{URL.revokeObjectURL(url)}}
 function camNav(){document.getElementById("nav").innerHTML=nav();trDom()}
 function camToggle(){if(CAM.on)camStop();else camStart()}
-function camStart(){if(CAM.on)return;CAM.msg="";CAM.sig=null;CAM.aiN=0;CAM.vsum=null;CAM.vchk=null;
+function camStart(){if(CAM.on)return;CAM.msg="";CAM.sig=null;CAM.vchk=null;
   if(CAM.src=="video"&&!CAM.vfile){CAM.msg="Önce bir video dosyası seçin.";camDraw();return}
   if(CAM.src=="photos"&&!CAM.pfiles.length){CAM.msg="Önce fotoğrafları seçin.";camDraw();return}
   CAM.on=true;var run=++CAM.run;camNav();camDraw();
@@ -635,42 +629,17 @@ function camClock(t){var m=Math.floor(t/60),s=Math.floor(t%60);return("0"+m).sli
 async function camRunVideo(run){var url=URL.createObjectURL(CAM.vfile);camV.srcObject=null;camV.src=url;camDraw();
   var bad="video açılamadı (bu tarayıcı bu video biçimini oynatamıyor olabilir; MP4 deneyin)";
   var seek=function(t){camV.currentTime=t;return Promise.race([new Promise(function(r){camV.onseeked=function(){r()}}),new Promise(function(r){setTimeout(r,4000)})])};
-  CAM.vchk=null;try{CAM.vmeta=await vidMeta(CAM.vfile)}catch(e){CAM.vmeta=null}CAM.vchk=vidScore(CAM.vmeta,null);camDraw();
+  CAM.vchk=null;try{CAM.vmeta=await vidMeta(CAM.vfile)}catch(e){CAM.vmeta=null}CAM.vchk=vidScore(CAM.vmeta);camDraw();
   try{await Promise.race([new Promise(function(res,rej){camV.onloadeddata=function(){res()};camV.onerror=function(){rej(new Error(bad))}}),new Promise(function(_,rej){setTimeout(function(){rej(new Error(bad))},15000)})]);
     var dur=camV.duration;
     if(!isFinite(dur)||!(dur>0)){await seek(1e7);dur=camV.duration;if(!isFinite(dur)||!(dur>0))dur=camV.currentTime||0}
-    var n=dur<1?1:Math.min(60,Math.max(Math.min(10,Math.ceil(dur*2)),Math.floor(dur/CAM.iv)+1)),k=0,stopMsg="",got=[];
+    var n=dur<1?1:Math.min(60,Math.max(Math.min(10,Math.ceil(dur*2)),Math.floor(dur/CAM.iv)+1)),k=0,stopMsg="";
     for(var i=0;i<n&&CAM.on&&CAM.run==run;i++){var t=n==1?0:Math.min(dur-0.05,dur*(i+0.5)/n);
       await seek(Math.max(0,t));
-      if(CAM.run!=run)break;var s=await camShot(camV,"video "+camClock(t),Date.now());k++;if(s)got.push(s);await camAnalyze(s);
-      if(s&&(s.st=="wait"||s.st=="cap")){stopMsg=camWhy(s.st);break}}
-    if(CAM.run==run&&got.length>1&&CAM.useAi&&ai){CAM.msg="Video bütün olarak değerlendiriliyor…";camDraw();try{CAM.vsum=await camVidSum(got)}catch(e){if(e&&e.code=="rate_limited")stopMsg=camWhy("wait")}CAM.vchk=vidScore(CAM.vmeta,CAM.vsum)}
+      if(CAM.run!=run)break;var s=await camShot(camV,"video "+camClock(t),Date.now());k++;await camAnalyze(s)}
     if(CAM.run==run)camStop(stopMsg||("Video tamamlandı: "+k+" kare incelendi."))
   }finally{URL.revokeObjectURL(url)}}
-/* videonun tamamı: kareler birlikte gönderilir, aynı ürün iki kez sayılmaz */
-async function camVidSum(shots){var max=Math.min(8,await camLimit());if(!max)return null;var m=shots.length,c=Math.min(max,m),pick=[];for(var i=0;i<c;i++)pick.push(shots[Math.floor(i*m/c)]);
-  var tp=camTarget(),tps=tp?String(tp.b||tp.n).replace(/["\n\r]/g," ").slice(0,60):"";
-  var prompt='You review a video a farmer uploaded to "Hasat Köprüsü", a marketplace where farmers sell their own vegetables, fruit and honey directly to buyers. The '+pick.length+' images are frames taken in time order from ONE video, start to end. The camera may move across the same produce, so the same crates, sacks, trees or items can appear in several frames: count each physical item only once and judge the scene as a whole.\n'
-  +(tps?'Watched product declared by the farmer: "'+tps+'".':'No product was declared; identify the produce yourself.')
-  +'\nReturn only JSON: {"urun":string,"matches_product":boolean,"condition":"good"|"fair"|"poor"|"none","min":number,"max":number,"adet":number,"guven":"düşük"|"orta"|"yüksek","ai_likelihood":number,"screen":boolean,"stock":boolean,"watermark":string,"downloaded":number,"signs":[string],"reason":string}'
-  +'\n- urun: the main produce, exactly one name from this list: '+PRD.map(function(x){return x[0]}).join(", ")+'; "Ürün görünmüyor" if none.'
-  +'\n- min and max: total quantity of produce visible across the whole video, in kg, whole numbers, each item counted once. Use crates, sacks, bottles, hands, trees and row spacing as scale references. Both 0 when no produce is visible.'
-  +'\n- adet: number of individual produce items (single tomatoes, apples, melons, jars) visible across the video, each counted once; -1 when they are too many or too small to count; 0 when none.'
-  +'\n- ai_likelihood (0-100): probability the video is AI-generated or a 3D render rather than real camera footage. Look at texture, lighting, physically impossible motion or details, warped text, overly perfect or repeated produce.'
-  +'\n- screen (boolean): the video is a screen recording or a camera pointed at a screen (UI elements, status bar, moiré, pixel grid).'
-  +'\n- stock (boolean): looks like stock footage or an advertisement: studio lighting, polished camera moves, drone shots, slow motion, colour grading, logos.'
-  +'\n- watermark: any platform logo, username, handle, channel name, website address or caption/sticker overlay you can see (for example a TikTok, Instagram, YouTube or stock-site mark), described briefly; "" when there is none.'
-  +'\n- downloaded (0-100): probability that this video was downloaded from the internet or social media rather than filmed by this farmer with their own phone. Signs: watermarks or usernames, captions, emoji or stickers, music-video style editing, cuts between unrelated scenes, letterbox bars from re-cropping, heavy compression, professional or drone cinematography, a location that does not look like an ordinary farm or market.'
-  +'\n- signs: at most 4 short sentences in Turkish, each a concrete thing you saw that supports or weakens the idea that the farmer filmed this video themselves; [] when nothing stands out.'
-  +'\n- reason: one or two short sentences in Turkish describing what the video shows and how you reached the estimate.';
-  var j=await ai.json(prompt,{images:pick.map(function(s){return s.blob}),modelTier:"complex",cache:false});if(!j||typeof j!="object")return null;
-  var r={urun:String(j.urun||"").slice(0,40),min:Math.max(0,Math.round(+j.min||0)),max:Math.max(0,Math.round(+j.max||0)),adet:isFinite(+j.adet)?Math.max(-1,Math.round(+j.adet)):0,guven:{"düşük":1,"orta":1,"yüksek":1}[j.guven]?j.guven:"orta",ai:Math.max(0,Math.min(100,Math.round(+j.ai_likelihood||0))),match:j.matches_product!==false,reason:String(j.reason||"").slice(0,300),n:pick.length,screen:j.screen===true,stock:j.stock===true,wm:String(j.watermark||"").slice(0,120),dl:Math.max(0,Math.min(100,Math.round(+j.downloaded||0))),signs:(Array.isArray(j.signs)?j.signs:[]).slice(0,4).map(function(x){return String(x||"").slice(0,160)}).filter(Boolean)};r.max=Math.max(r.min,r.max);return r}
-function camVS(v){var u=(prdFind(v.urun)||[])[2]||"kg",none=!v.urun||/görünmüyor/i.test(v.urun);
-  return '<div class="opt on" style="display:block;margin-top:8px;text-align:left"><b>🎬 '+"Videonun tamamı"+' ('+v.n+' '+"kare birlikte"+'):</b> '+(none?"Ürün görünmüyor":esc(v.urun)+' '+"yaklaşık "+v.min+'–'+v.max+' '+esc(u))
-  +(v.adet>0?'<br>👁 '+"Görünen ürün sayısı: "+v.adet+' '+"adet":v.adet<0?'<br>👁 '+"Ürünler tek tek sayılamayacak kadar çok ya da küçük.":'')
-  +(!v.match?'<br>⚠ '+"Videodaki ürün izlenen ürünle uyuşmuyor.":'')
-  +'<div class="sub">'+"Güven: "+esc(v.guven)+(v.ai>=40?' · ⚠ '+"Yapay zekâ üretimi şüphesi"+' %'+v.ai:'')+(v.reason?'<br>'+esc(v.reason):'')+'</div></div>'}
-/* --- video güvenlik kontrolü: dosyanın kaynağı (meta veriler) + yapay zekânın gördükleri --- */
+/* --- video güvenlik kontrolü: yalnızca dosya metadata bilgileri --- */
 async function vidMeta(file){var N=4*1024*1024,sz=file.size,hd=new Uint8Array(await file.slice(0,Math.min(sz,N)).arrayBuffer()),tl=sz>N?new Uint8Array(await file.slice(Math.max(N,sz-N),sz).arrayBuffer()):new Uint8Array(0),txt=fltLatin(hd)+"\x00"+fltLatin(tl),mk=[];
   AI_MARKERS.forEach(function(m){if(txt.indexOf(m[0])>-1&&mk.indexOf(m[1])<0)mk.push(m[1])});
   var weak=["FLUX","Runway","Sora","Google Imagen","OpenAI"],gen=/(Software|CreatorTool|generator|encoder|\xA9too)[^\n]{0,80}/i.test(txt);mk=mk.filter(function(m){return weak.indexOf(m)<0||gen});
@@ -705,56 +674,108 @@ function vidScore(m,a){var sc=100,it=[],add=function(s,t,p){it.push({s:s,t:Strin
     if(a.stock)add("k","Hazır görüntü ya da reklam videosuna benziyor; çiftçinin kendi çekimi olmayabilir.",40);
     if(a.dl>=70)add("k",("Yapay zekâya göre video büyük olasılıkla internetten indirilmiş (%"+a.dl+")."),40);else if(a.dl>=40)add("u",("Yapay zekâ videonun indirilmiş olabileceğinden şüpheleniyor (%"+a.dl+")."),20);
     (a.signs||[]).forEach(function(t){add("b",t,0)})}
-  else add("b","Yapay zekâ incelemesi henüz yok; yalnızca dosya bilgileri kullanıldı.",0);
+  else add("b","Yalnızca video dosyasının metadata bilgileri kullanıldı; kare içeriği AI ile incelenmedi.",0);
   var ord={k:0,u:1,b:2};it.sort(function(x,y){return ord[x.s]-ord[y.s]});var s2=Math.max(0,Math.min(100,Math.round(sc)));
   return{s:s2,v:s2>=75?"ok":s2>=50?"warn":"bad",items:it.slice(0,9),reason:"",oneri:s2<75?"Kendi telefonunuzun kamera uygulamasıyla çekip doğrudan yükleyin; başka uygulamalardan geçirmeyin.":""}}
 function camVC(){var r=CAM.vchk;if(!r||CAM.src!="video")return"";return '<div class="opt" style="display:block;margin-top:8px;text-align:left"><div class="row" style="margin-top:0"><b>🔒 '+"Video güvenlik kontrolü"+'</b>'+fvChip(r)+'</div>'+fvBody(r)+(r.v=="bad"?'<div class="sub" style="margin-top:6px">⛔ '+"Bu videodan ilan oluşturma ve stok güncelleme kapatıldı."+'</div>':'')+'</div>'}
 function camVBad(){return CAM.src=="video"&&CAM.vchk&&CAM.vchk.v=="bad"}
-async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){return(a.lastModified-b.lastModified)||a.name.localeCompare(b.name)}).slice(0,60),k=0,stopMsg="";
+async function camRunPhotos(run){var fs=CAM.pfiles.slice().sort(function(a,b){return(a.lastModified-b.lastModified)||a.name.localeCompare(b.name)}).slice(0,60),k=0;
   for(var i=0;i<fs.length&&CAM.on&&CAM.run==run;i++){var url=URL.createObjectURL(fs[i]);
-    try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s);if(s&&(s.st=="wait"||s.st=="cap")){stopMsg=camWhy(s.st);break}}catch(e){}finally{URL.revokeObjectURL(url)}}
-  if(CAM.run==run)camStop(stopMsg||(k+" fotoğraf işlendi."))}
-function camWhy(st){return st=="cap"?"Bu oturumdaki analiz sınırına ulaşıldı (60). Yeniden başlatabilirsiniz.":"Yapay zekâ kullanım sınırına takıldı. Birkaç dakika sonra yeniden deneyin."}
+    try{var im=await camImg(url),s=await camShot(im,fs[i].name,fs[i].lastModified||Date.now());k++;await camAnalyze(s,fs[i])}catch(e){}finally{URL.revokeObjectURL(url)}}
+  if(CAM.run==run)camStop(k+" fotoğrafın metadata bilgisi incelendi.")}
 
-/* --- kareden ilan / stok --- */
-function camUse(id){var s=camFind(id);if(!s)return;camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
-  c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=s.r&&s.r.max?estCalc({urun:s.r.urun,unit:(prdFind(s.r.urun)||[])[2]||"kg",kt:"yok",kn:0,kb:0,kd:0,rmin:s.r.min,rmax:s.r.max,guven:s.r.guven}):null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
-    if(AS&&b){AS.upload(b).then(function(x){fin(x.url)},function(){fin(du)})}else fin(du)},"image/jpeg",.8)}).catch(function(){toast("Fotoğraf okunamadı")})}
-/* tek kare yerine son karelerin ortancası: anlık sapmaları yumuşatır */
-function camAgg(){var d=CAM.shots.filter(function(s){return s.r&&s.r.max>0});if(d.length<2)return null;var u=d[0].r.urun,a=d.filter(function(s){return s.r.urun==u}).slice(0,5);if(a.length<2)return null;var md=function(k){var v=a.map(function(s){return s.r[k]}).sort(function(x,y){return x-y});return v[Math.floor(v.length/2)]};return{urun:u,min:md("min"),max:md("max"),n:a.length}}
-function camMid(s){var g=camAgg();return g&&g.urun==s.r.urun?Math.round((g.min+g.max)/2):Math.round((s.r.min+s.r.max)/2)}
-function camStock(id){var s=camFind(id),p=camTarget();if(!s||!s.r||!s.r.max||!p)return;var n=camMid(s);
-  if(DB){DB.collection("products").doc(String(p.id)).update({s:n}).then(function(){toast("Stok güncellendi ✓")}).catch(function(){toast("Güncellenemedi")})}else{p.s=n;toast("Stok güncellendi ✓")}}
+/* --- Özgün fotoğrafı R2'ye yükle ve scorer Worker'dan metadata puanı al --- */
+async function camWorkerUploadAndScore(file){
+  if(!file||!/^image\//i.test(file.type))throw new Error("Worker'a yüklemek için MIME türü belirli bir fotoğraf seçin.");
+  var signRes=await fetch(CAM_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileType:file.type})});
+  if(!signRes.ok)throw new Error("Worker yükleme izni vermedi (HTTP "+signRes.status+").");
+  var signed;
+  try{signed=await signRes.json()}catch(e){throw new Error("Worker geçerli JSON yanıtı döndürmedi.")}
+  if(!signed||typeof signed.uploadUrl!="string"||typeof signed.publicUrl!="string")throw new Error("Worker yanıtında uploadUrl veya publicUrl yok.");
+  var uploadUrl,publicUrl;
+  try{uploadUrl=new URL(signed.uploadUrl);publicUrl=new URL(signed.publicUrl)}catch(e){throw new Error("Worker yanıtındaki URL'ler geçersiz.")}
+  if(uploadUrl.protocol!="https:"||!uploadUrl.hostname.endsWith(".r2.cloudflarestorage.com")||publicUrl.protocol!="https:")throw new Error("Worker güvenli olmayan bir upload veya public URL döndürdü.");
+  var objectKey;
+  try{objectKey=decodeURIComponent(publicUrl.pathname.replace(/^\/+/,""))}catch(e){throw new Error("Worker public URL yolundan object key okunamadı.")}
+  if(!objectKey.startsWith("kamera/"))throw new Error("Worker object key'i scorer'ın kamera/ alanı dışında.");
+  var uploadRes;
+  try{uploadRes=await fetch(uploadUrl.href,{method:"PUT",headers:{"Content-Type":file.type},body:file})}
+  catch(e){throw new Error("R2 yüklemesi başlatılamadı; bağlantıyı ve bucket CORS ayarlarını kontrol edin. "+((e&&e.message)||""))}
+  if(!uploadRes.ok)throw new Error("R2 yüklemesi başarısız (HTTP "+uploadRes.status+").");
+  var scoreRes;
+  try{scoreRes=await fetch(CAM_SCORER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({objectKey:objectKey})})}
+  catch(e){throw new Error("Metadata scorer'a ulaşılamadı. "+((e&&e.message)||""))}
+  if(!scoreRes.ok){var msg="";try{var err=await scoreRes.json();msg=String(err.error||"")}catch(e){}
+    throw new Error("Metadata scorer başarısız (HTTP "+scoreRes.status+")"+(msg?": "+msg:"")+".")}
+  var analysis;
+  try{analysis=await scoreRes.json()}catch(e){throw new Error("Metadata scorer geçerli JSON yanıtı döndürmedi.")}
+  if(!analysis||typeof analysis.legitnessScore!="number"||!isFinite(analysis.legitnessScore)||typeof analysis.verdict!="string"||!analysis.metadata||typeof analysis.metadata!="object")throw new Error("Metadata scorer yanıtı beklenen alanları içermiyor.");
+  return{publicUrl:publicUrl.href,objectKey:objectKey,analysis:analysis}
+}
+function camUse(id){var s=camFind(id);if(!s)return;
+  if(s.originalFile){if(!s.workerPublicUrl||!s.r||typeof s.r.workerScore!="number"){toast("Worker incelemesi tamamlanmadan bu fotoğraf kullanılamaz.");return}
+    photo=s.workerPublicUrl;pblob=s.originalFile;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Worker incelemesinden geçen fotoğraf eklendi ✓");
+    return
+  }
+  camImg(s.url).then(function(im){var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);var du=c.toDataURL("image/jpeg",.8);
+    c.toBlob(function(b){pblob=b||s.blob;var fin=function(u){photo=u;est=null;fltFromCam(s);view="a";render();document.getElementById("main").scrollTop=0;toast("Fotoğraf eklendi ✓")};
+      if(AS&&b){AS.upload(b).then(function(x){fin(x.url)},function(){fin(du)})}else fin(du)},"image/jpeg",.8)}).catch(function(){toast("Fotoğraf okunamadı")})}
 
 /* --- görünüm --- */
 function camDevOpts(){return '<option value="">'+"Varsayılan (arka kamera)"+'</option>'+CAM.devs.map(function(d){return '<option value="'+esc(d.id)+'"'+(d.id==CAM.dev?" selected":"")+'>'+esc(d.label)+'</option>'}).join("")}
-function vx(){var mp=P.filter(mine),h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Kamera, seçtiğiniz aralıkla kare kaydeder. Her kare yapay zekâ ile incelenir: ürün, yaklaşık miktar, durum ve görüntünün gerçek kamera çekimi olup olmadığı."+'</div>';
+function vx(){var h='<h2>📹 '+"Kamera kaydı"+'</h2><div class="sub">'+"Özgün fotoğraf dosyaları metadata Worker puanlaması için R2'ye yüklenir ve Worker tarafından incelenir. Kamera bilgisi, düzenleme yazılımı ve üretici işaretleri gösterilir; puan fotoğrafın gerçekliğini kanıtlamaz ve metadata eksikliği sahte olduğunu göstermez. Canlı kamera ve videodan alınan karelerde özgün fotoğraf metadata bilgisi bulunmaz; bu kareler Worker'a gönderilmez."+'</div>';
   h+='<label>'+"Kaynak"+'</label><div class="seg">'+[["live","Canlı kamera"],["video","Video"],["photos","Fotoğraflar"]].map(function(x){return '<button class="'+(CAM.src==x[0]?"on":"")+'"'+(CAM.on?" disabled":"")+' onclick="camSrc(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div>';
   if(CAM.src=="live")h+=CAMOK?'<label for="cdev">'+"Kamera"+'</label><select id="cdev" onchange="camDev(this.value)">'+camDevOpts()+'</select><div class="sub" style="margin-top:4px">'+"Bağlı tüm kameralar (telefon, web kamerası, USB) ilk izinden sonra listelenir."+'</div>':'<div class="opt" style="margin-top:8px;display:block">'+"Bu görünüm canlı kameraya izin vermiyor. Video ya da Fotoğraflar kaynağını kullanın. Sayfa kendi sitenizde açıldığında canlı kamera çalışır."+'</div>';
   if(CAM.src=="video")h+='<label for="cvf">'+"Video dosyası (herhangi bir kameradan)"+'</label><input type="file" id="cvf" accept="video/*" onchange="camVf(this)"'+(CAM.on?" disabled":"")+'>'+(CAM.vfile?'<div class="sub" style="margin-top:4px">'+"Seçilen: "+esc(CAM.vfile.name)+'</div>':"");
   if(CAM.src=="photos")h+='<label for="cpf">'+"Kayıt klasöründeki fotoğraflar (çoklu seçim)"+'</label><input type="file" id="cpf" accept="image/*" multiple onchange="camPf(this)"'+(CAM.on?" disabled":"")+'>'+(CAM.pfiles.length?'<div class="sub" style="margin-top:4px">'+CAM.pfiles.length+' '+"fotoğraf seçildi; çekim zamanına göre sırayla işlenir (en fazla 60)."+'</div>':"")+'<label for="cone">'+"Telefon kamerasıyla tek kare çek"+'</label><input type="file" id="cone" accept="image/*" capture="environment" onchange="camOne(this)">';
   if(CAM.src!="photos")h+='<label>'+(CAM.src=="live"?"Kayıt aralığı":"Videodan kare aralığı")+'</label><div class="chips" style="flex-wrap:wrap;padding:4px 0">'+IVS.map(function(x){return '<button class="chip '+(CAM.iv==x[0]?"on":"")+'" onclick="camIv('+x[0]+')">'+(x[1])+'</button>'}).join("")+'</div>';
-  h+='<label for="ctg">'+"İzlenen ürün"+'</label><select id="ctg" onchange="CAM.target=this.value">'+'<option value="">'+"Otomatik tanı"+'</option>'+mp.map(function(p){return '<option value="'+esc(p.id)+'"'+(String(p.id)==String(CAM.target)?" selected":"")+'>'+esc(p.n)+'</option>'}).join("")+'</select>';
-  h+='<label class="opt ck" for="cai"><input type="checkbox" id="cai"'+(CAM.useAi?" checked":"")+' onchange="CAM.useAi=this.checked"><span>'+"Her kareyi yapay zekâ ile incele"+'</span></label><label class="opt ck" for="csk"><input type="checkbox" id="csk"'+(CAM.skipSame?" checked":"")+' onchange="CAM.skipSame=this.checked"><span>'+"Görüntü değişmediyse analizi atla"+'</span></label>';
+  h+='<label class="opt ck" for="csk"><input type="checkbox" id="csk"'+(CAM.skipSame?" checked":"")+' onchange="CAM.skipSame=this.checked"><span>'+"Görüntü değişmediyse metadata incelemesini atla"+'</span></label>';
   h+='<div class="camprev" id="camPrev"></div><button class="btn big" id="camBtn" onclick="camToggle()"></button><div class="sub" id="camSt" style="margin-top:8px" role="status"></div><div id="camList"></div>';
   return h}
 function camPrev(){var p=document.getElementById("camPrev");if(!p)return;
   if(CAM.on&&CAM.src!="photos"){if(camV.parentNode!==p){p.innerHTML="";p.appendChild(camV);if(CAM.src=="live")camV.play().catch(function(){})}return}
   var last=CAM.shots[0];if(last){var im=p.querySelector("img");if(!im){p.innerHTML="";im=document.createElement("img");im.alt="Son kare";p.appendChild(im)}if(im.getAttribute("src")!==last.url)im.src=last.url}
   else p.textContent="Önizleme burada görünür"}
-function camTag(s){var m={"new":["","Kaydedildi"],saved:["","Kaydedildi"],busy:["w","İnceleniyor…"],done:["","İncelendi"],same:["w","Değişiklik yok, analiz atlandı"],skip:["w","Önceki analiz sürüyor, atlandı"],wait:["w","Yapay zekâ sınırı: analiz bekletildi"],cap:["w","Oturum analiz sınırı doldu"],noai:["w","Yapay zekâ bu görünümde kapalı"],err:["b","Analiz yapılamadı"]}[s.st]||["",""];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
-function camChips(r){var h=r.ai<40?'<span class="tag">✓ '+"Yapay üretim izi yok"+'</span>':r.ai<70?'<span class="tag w">'+"Görüntüyü kontrol edin"+' (%'+r.ai+')</span>':'<span class="tag b">'+"Şüpheli: yapay ya da ekran görüntüsü olabilir"+' (%'+r.ai+')</span>';
-  if(r.cond!="none")h+='<span class="tag '+{good:"",fair:"w",poor:"b"}[r.cond]+'">'+"Durum: "+{good:"iyi",fair:"orta",poor:"kötü"}[r.cond]+'</span>';
-  if(r.tg)h+=r.match?'<span class="tag">'+"İzlenen ürünle eşleşiyor"+'</span>':'<span class="tag b">'+"İzlenen ürünle eşleşmiyor"+'</span>';return h}
-function camHead(r){return r.max?pe({n:r.urun,e:"🌱"})+' '+esc(r.urun)+': '+"yaklaşık "+r.min+'–'+r.max+' '+((prdFind(r.urun)||[])[2]||"kg"):"Ürün görünmüyor"}
-function camCard(s){var tp=camTarget(),r=s.r,t=new Date(s.ts).toLocaleTimeString(LC());
-  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+camHead(r)+'</b><div>'+(camVBad()?'<span class="tag b">⛔ '+"Video güvenlik kontrolünden geçmedi"+'</span>':'')+camChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(r.reason)+'</div>':s.err?'<div class="sub">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+(r&&r.max&&tp&&r.match&&r.ai<70&&!camVBad()?'<button class="btn o" onclick="camStock('+s.id+')">'+("Stoğu "+camMid(s)+" "+(tp.u||"kg")+" yap")+'</button>':"")+'</div></div>'}
+function camTag(s){var m={"new":["","Hazır"],busy:["w","Worker metadata incelemesi sürüyor…"],done:["","Metadata incelendi"],same:["w","Görüntü değişmedi, atlandı"],skip:["w","Önceki inceleme sürüyor, atlandı"],err:["b","Worker/metadata incelemesi başarısız"]}[s.st]||["",""];if(s.st=="done"&&s.r&&typeof s.r.workerScore=="number")m=["","Worker puanladı"];return '<span class="tag '+m[0]+'">'+m[1]+'</span>'}
+function camMetaChips(r){var h="";
+  if(!r.metaAvailable)h+='<span class="tag w">'+"Kaynak dosyanın metadata bilgisi yok"+'</span>';
+  else if(r.camera)h+='<span class="tag">EXIF kamera: '+esc(r.camera)+'</span>';
+  else if(r.hasExif)h+='<span class="tag">EXIF var; kamera tanınmadı</span>';
+  else h+='<span class="tag w">'+"Kamera EXIF bilgisi bulunamadı"+'</span>';
+  if(r.markers&&r.markers.length)h+='<span class="tag b">'+"Metadata üretici işareti: "+esc(r.markers.join(", "))+'</span>';
+  if(r.edit)h+='<span class="tag w">'+"Düzenleme yazılımı metadata bilgisi: "+esc(r.edit)+'</span>';
+  if(r.c2pa)h+='<span class="tag">'+"C2PA içerik bilgisi var"+'</span>';
+  if(typeof r.workerScore=="number"){var v=r.workerVerdict=="authentic"?"Metadata tutarlı":r.workerVerdict=="suspicious"?"Metadata sınırlı/şüpheli":r.workerVerdict=="rejected"?"Metadata puanı düşük":r.workerVerdict;
+    h+='<span class="tag '+(r.workerVerdict=="authentic"?"":r.workerVerdict=="suspicious"?"w":"b")+'">Worker metadata puanı: '+r.workerScore+'/100 · '+esc(v)+'</span>'}
+  var wm=r.workerMetadata||{};
+  if(wm.format&&wm.format!="unknown")h+='<span class="tag">Worker biçimi: '+esc(wm.format)+'</span>';
+  if(wm.dateTaken)h+='<span class="tag">Worker çekim tarihi: '+esc(wm.dateTaken)+'</span>';
+  if(wm.hasExposureData)h+='<span class="tag">EXIF pozlama verisi var</span>';
+  return h}
+function camMetaExplain(r){var a=[];
+  if(!r.metaAvailable)a.push("Bu kare özgün fotoğraf dosyasından gelmediği için gömülü fotoğraf metadata bilgisi incelenemedi.");
+  else if(!r.hasExif)a.push("Dosyada EXIF bulunamadı. Mesajlaşma ve düzenleme uygulamaları metadata bilgisini kaldırabilir; bu tek başına sahte olduğunu göstermez.");
+  else if(!r.camera)a.push("EXIF bilgisi var, ancak tanınan bir kamera modeli bulunamadı.");
+  if(r.markers&&r.markers.length)a.push("Dosya metadata bilgisinde üretici işareti bulundu; bu işaret tek başına görüntünün nasıl üretildiğini kanıtlamaz.");
+  if(r.edit)a.push("Dosyada düzenleme yazılımı bilgisi bulundu.");
+  if(r.c2pa)a.push("C2PA içerik kimlik bilgisi mevcut; bu tek başına kaynağı doğrulamaz.");
+  if(r.metaAvailable&&r.hasExif&&r.camera&&!r.markers.length&&!r.edit&&!r.c2pa)a.push("Kamera bilgisi EXIF içinde mevcut. Metadata değiştirilebilir veya başka dosyaya eklenebilir; bu kesin doğrulama değildir.");
+  if(r.workerReason)a.push("Worker: "+r.workerReason);
+  if(typeof r.workerScore=="number")a.push("Worker puanı yalnızca metadata ipuçlarına dayanır; fotoğrafın gerçekliğini tek başına kanıtlamaz.");
+  return a.join(" ")}
+function camCard(s){var r=s.r,t=new Date(s.ts).toLocaleTimeString(LC());
+  var cannotUse=s.originalFile&&(!s.workerPublicUrl||!r||typeof r.workerScore!="number");
+  return '<div class="card" style="display:block"><div class="row" style="margin-top:0"><b>#'+s.id+' · '+t+'</b>'+camTag(s)+'</div>'+(s.label?'<div class="sub">'+esc(s.label)+'</div>':"")+'<div class="shot"><img src="'+s.url+'" alt=""><div class="in">'+(r?'<b>'+"Metadata incelemesi"+'</b><div>'+camMetaChips(r)+(camVBad()?'<span class="tag b">⛔ '+"Video metadata uyarısı"+'</span>':'')+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div>':"")+(s.err?'<div class="sub" style="margin-top:4px;color:var(--bad)">'+esc(s.err)+'</div>':"")+'</div></div><div class="row" style="flex-wrap:wrap">'+(camVBad()||cannotUse?'':'<button class="btn o" onclick="camUse('+s.id+')">'+"Bu kareyle ilan oluştur"+'</button>')+'</div></div>'}
+function camHistoryCard(x){var t=new Date(+x.ts||0).toLocaleString(LC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(typeof x.metaAvailable!="boolean")return '<div class="card" style="display:block"><div class="sub">'+t+'</div><div class="sub">'+"Eski AI inceleme kaydı; fotoğraf metadata bilgisi saklanmadığından burada gösterilemiyor."+'</div></div>';
+  var r={metaAvailable:x.metaAvailable,hasExif:!!x.hasExif,camera:String(x.camera||""),edit:String(x.edit||""),markers:Array.isArray(x.markers)?x.markers:[],c2pa:!!x.c2pa,workerScore:typeof x.workerScore=="number"?x.workerScore:null,workerVerdict:String(x.workerVerdict||""),workerReason:String(x.workerReason||""),workerMetadata:x.workerMetadata&&typeof x.workerMetadata=="object"?x.workerMetadata:null};
+  return '<div class="card" style="display:block"><div class="sub">'+t+'</div><b>'+"Metadata incelemesi"+'</b><div>'+camMetaChips(r)+'</div><div class="sub" style="margin-top:4px">'+esc(camMetaExplain(r))+'</div></div>'}
 function camDraw(){if(view!="x")return;var b=document.getElementById("camBtn"),st=document.getElementById("camSt"),ls=document.getElementById("camList");if(!b||!st||!ls)return;camPrev();
-  var ag=camAgg();b.textContent=CAM.on?"⏹ "+"Kaydı durdur":"⏺ "+"Kaydı başlat";b.className="btn big"+(CAM.on?" stop":"");
-  st.innerHTML=(CAM.on?'<span class="rec">● '+"Kayıt sürüyor"+'</span> · ':"")+CAM.shots.length+' '+"kare"+' · '+CAM.aiN+' '+"analiz"+(ag?'<br>'+("Son "+ag.n+" karenin ortancası: ")+esc(ag.urun)+' '+ag.min+'–'+ag.max+' '+((prdFind(ag.urun)||[])[2]||"kg"):"")+(CAM.msg?'<br>'+esc(CAM.msg):"")+(CAM.vsum?camVS(CAM.vsum):"")+camVC();
+  b.textContent=CAM.on?"⏹ "+"Kaydı durdur":"⏺ "+"Kaydı başlat";b.className="btn big"+(CAM.on?" stop":"");
+  st.innerHTML=(CAM.on?'<span class="rec">● '+"Kayıt sürüyor"+'</span> · ':"")+CAM.shots.length+' '+"kare"+' · '+CAM.shots.filter(function(s){return!!s.r}).length+' '+"metadata incelemesi"+(CAM.msg?'<br>'+esc(CAM.msg):"")+camVC();
   var seen={};CAM.shots.forEach(function(s){seen[s.ts]=1});var old=CAM.log.filter(function(x){return!seen[x.ts]});
   ls.innerHTML=(CAM.shots.length?'<h2>'+"Bu oturumun kareleri"+'</h2>'+CAM.shots.map(camCard).join(""):"")
-   +(old.length?'<h2>'+"Geçmiş sonuçlar"+'</h2><div class="sub" style="margin-bottom:8px">'+"Yalnızca sonuçlar saklanır ve yalnızca siz görürsünüz; görüntüler saklanmaz."+'</div>'+old.map(function(x){var r={ai:+x.ai||0,min:+x.min||0,max:+x.max||0,urun:String(x.urun||""),cond:{good:1,fair:1,poor:1}[x.cond]?x.cond:"none",match:!!x.match,tg:false};return '<div class="card" style="display:block"><div class="sub">'+new Date(+x.ts||0).toLocaleString(LC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</div><b>'+camHead(r)+'</b><div>'+camChips(r)+'</div></div>'}).join(""):"")
+   +(old.length?'<h2>'+"Geçmiş sonuçlar"+'</h2><div class="sub" style="margin-bottom:8px">'+"Yalnızca sonuçlar saklanır ve yalnızca siz görürsünüz; görüntüler saklanmaz."+'</div>'+old.map(camHistoryCard).join(""):"")
    +(!CAM.shots.length&&!old.length?'<div class="sub" style="margin-top:12px">'+"Henüz kare yok. Kaydı başlatınca kareler burada listelenir."+'</div>':"")}
 /* ================= SÜT ÜRÜNLERİ + PROFİL + YORUMLAR ================= */
 var DAIRY="Süt Ürünleri",PR={},PN="",myP={},pfD=null,cuk="",RSV=[],rpd={};
@@ -766,8 +787,8 @@ function safeImg(u){u=String(u||"");return /^(\/_blob\/|https:\/\/|data:image\/(
 
 /* --- süt ürünleri --- */
 function isD(p){return !!p&&p.k==DAIRY}
-/* tarladan toplanmayan ürünler: süt ürünleri, yumurta, bal */
-function isNPc(k){return k==DAIRY||k=="Yumurta"||k=="Bal"||k=="Taze Balık"}
+/* tarladan toplanmayan ürünler: süt ürünleri, yumurta */
+function isNPc(k){return k==DAIRY||k=="Yumurta"||k=="Taze Balık"}
 function isCold(k){return k==DAIRY||k=="Taze Balık"}
 function cartNP(){return Object.keys(cart).some(function(k){var p=P.filter(function(x){return x.id==k})[0];return!!p&&isNPc(p.k)})}
 function dtag(p){if(!p||!isNPc(p.k))return"";var h=isCold(p.k)?'<span class="tag">❄️ '+"Soğuk zincir"+'</span>':"";
@@ -876,7 +897,7 @@ function fltHam(a,b){if(!a||!b||a.length!=16||b.length!=16)return 64;var n=0;for
 function fltPick(f){pfv={meta:null,px:null,res:null,ack:false,src:"dosya"};var cur=pfv,url=URL.createObjectURL(f);
   fltMeta(f).then(function(m){cur.meta=m}).catch(function(){});
   camImg(url).then(function(im){cur.px=fltPix(im)}).catch(function(){}).then(function(){URL.revokeObjectURL(url);var b=document.getElementById("aib");if(b&&pfv===cur){b.innerHTML=aiv();trDom()}})}
-function fltFromCam(s){pfv={meta:null,px:null,res:null,ack:false,src:"kamera"};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
+function fltFromCam(s){pfv={meta:s.metadata||null,px:null,res:null,ack:false,src:"kamera",worker:{score:s.r&&s.r.workerScore,verdict:s.r&&s.r.workerVerdict,reason:s.r&&s.r.workerReason,metadata:s.r&&s.r.workerMetadata}};var cur=pfv;camImg(s.url).then(function(im){cur.px=fltPix(im)}).catch(function(){})}
 
 /* --- 3) yapay zekâ eleştirisi: tek çağrıda doğruluk + sayılabilir miktar dökümü --- */
 function fltPrompt(c,nq){var names=PRD.map(function(x){return x[0]}).join(", ");
@@ -951,6 +972,18 @@ function formClaim(){var a=document.getElementById("an"),b=a&&prdFind(a.value);i
 function aiv(){if(!photo)return '<div class="sub" style="margin-top:8px">🤖 '+"Fotoğraf ekleyince yapay zekâ fotoğrafın doğruluğunu eleştirir ve miktarı tahmin eder."+'</div>';
   if(est==="busy")return '<div class="opt" style="margin-top:8px">🤖 '+"Fotoğraf inceleniyor…"+'</div>';
   var h="",r=pfv&&pfv.res;
+  if(pfv&&pfv.src=="kamera"){
+    var w=pfv.worker||{},wm=w.metadata||{},verdict=w.verdict=="authentic"?"Metadata tutarlı":w.verdict=="suspicious"?"Bazı metadata işaretleri eksik":w.verdict=="rejected"?"Metadata desteği yetersiz":"Sonuç yok";
+    h+='<div class="opt" style="margin-top:8px;display:block"><b>📋 '+"Metadata Worker incelemesi"+'</b>';
+    if(typeof w.score=="number")h+='<div class="row"><span class="tag '+(w.verdict=="authentic"?"":w.verdict=="suspicious"?"w":"b")+'">Metadata puanı: '+w.score+'/100 · '+esc(verdict)+'</span></div>';
+    if(wm.camera)h+='<div class="sub" style="margin-top:4px">Kamera: '+esc(wm.camera)+'</div>';
+    if(wm.software)h+='<div class="sub" style="margin-top:4px">Yazılım: '+esc(wm.software)+'</div>';
+    if(wm.format&&wm.format!="unknown")h+='<div class="sub" style="margin-top:4px">Biçim: '+esc(wm.format)+'</div>';
+    if(w.reason)h+='<div class="sub" style="margin-top:4px">'+esc(w.reason)+'</div>';
+    h+='<div class="sub" style="margin-top:6px">Bu fotoğraf Kamera ekranında metadata Worker’ı ile incelendi. Burada yapay zekâ analizi ve miktar tahmini çalıştırılmaz; miktarı kendiniz girin. Metadata puanı gerçekliği kanıtlamaz.</div></div>';
+    if(r)h+='<div class="opt" style="margin-top:8px;display:block"><div class="row" style="margin-top:0"><b>🔎 '+"Yerel dosya/görüntü kontrolü"+'</b>'+fvChip(r)+'</div>'+fvBody(r)+'</div>';
+    return h
+  }
   if(est&&est.err)h+='<div class="sub" style="margin-top:8px">'+esc(est.err)+'</div>';
   if(est&&!est.err){var u=est.unit||"kg";
     h+='<div class="opt on" style="margin-top:8px;display:block"><b>🤖 '+esc(est.urun)+': '+"yaklaşık "+est.min+'–'+est.max+' '+u+'</b>';
@@ -974,7 +1007,7 @@ function fltFileOnly(){if(pfv&&!pfv.res){pfv.res=fltScore(null,pfv,formClaim(),f
 /* fotoğraflı ilan denetimden geçmeden yayınlanmaz; güvenilmez bulunan fotoğrafla hiç yayınlanmaz */
 function fltGate(){if(!photo)return false;if(!pfv)pfv={meta:null,px:null,res:null,ack:false,src:"dosya"};
   if(est==="busy"){toast("Fotoğraf denetimi sürüyor, lütfen bekleyin…");return true}
-  if(!pfv.res){if(ai&&pblob){var cur=pfv;toast("Fotoğraf yayından önce denetleniyor…");
+  if(!pfv.res){if(ai&&pblob&&pfv.src!="kamera"){var cur=pfv;toast("Fotoğraf yayından önce denetleniyor…");
       aiEst().then(function(){if(pfv!==cur)return;if(!cur.res)fltFileOnly();var r=cur.res;if(r&&r.v=="bad")fltBlock();else if(r)sv()});return true}
     fltFileOnly()}
   if(pfv.res&&pfv.res.v=="bad"){fltBlock();return true}
@@ -1027,7 +1060,7 @@ function ftPickL(id){var p=P.filter(function(x){return x.id==id})[0];if(!p){retu
 async function ftRun(){var cur=ftS;if(!cur.blob||cur.busy)return;cur.busy=true;cur.err="";render();var b=prdFind(cur.claim),c=b?{urun:b[0],kat:b[1],birim:b[2]||"kg",miktar:null,kusurlu:null}:null;
   try{cur.res=await fltRun(cur.blob,cur.loc,c,{est:true,noQty:true,dup:fltDup(cur.loc.px&&cur.loc.px.hash,cur.pid||0,null)})}catch(e){cur.err=e&&e.code=="rate_limited"?"Yapay zekâ kullanım sınırına takıldı; birkaç dakika sonra deneyin.":"İnceleme yapılamadı."}
   cur.busy=false;if(ftS===cur)render()}
-function vt(){var r=ftS.res,cats=[["Sebze"],["Meyve"],[DAIRY],["Yumurta"],["Bal"],["Taze Balık"]];
+function vt(){var r=ftS.res,cats=[["Sebze"],["Meyve"],[DAIRY],["Yumurta"],["Taze Balık"]];
   var h='<h2>🧪 '+"Fotoğraf sına"+'</h2><div class="sub">'+"Herhangi bir fotoğrafı yükleyin: dosya bilgisi, görüntü ölçümleri ve yapay zekâ ile eleştirilir. Fotoğraf saklanmaz."+'</div>';
   var lp=P.filter(function(p){return safeImg(p.img)}).sort(function(a,b){return b.id-a.id});
   h+='<label for="ftl">'+"Var olan ilanlardan seç"+'</label><select id="ftl" onchange="ftPickL(this.value)"><option value="">'+(lp.length?"İlan seçin…":"Fotoğraflı ilan yok")+'</option>'+lp.map(function(p){return '<option value="'+p.id+'"'+(ftS.pid==p.id?' selected':'')+'>'+esc((p.e||'')+' '+p.n+' · '+(p.f||''))+'</option>'}).join('')+'</select><div class="sub" style="margin:6px 0">'+"ya da kendi fotoğrafınızı yükleyin:"+'</div>';
