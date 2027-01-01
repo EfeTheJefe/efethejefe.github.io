@@ -229,10 +229,10 @@ async function gNew(){
     var availability=await sb.rpc("username_available",{p_username:username});
     if(availability.error){gBusy(false);gErr("Kullanıcı adı kontrol edilemedi. Supabase SQL kurulumunu denetleyin.");return}
     if(availability.data!==true){gBusy(false);gErr("Bu kullanıcı adı kullanımda veya geçersiz.");return}
-    var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:window.location.origin+"/login/",data:{first_name:first,last_name:last,full_name:first+" "+last,username:username,role:GT.role,farm:farm}}});
+    var r=await sb.auth.signUp({email:email,password:p1,options:{emailRedirectTo:window.location.origin+"/anasayfa/",data:{first_name:first,last_name:last,full_name:first+" "+last,username:username,role:GT.role,farm:farm}}});
     if(r.error){gBusy(false);gErr(/kullanıcı adı|username|duplicate|unique/i.test(r.error.message||"")?"Bu kullanıcı adı kullanımda.":"Hesap oluşturulamadı. E-posta adresini ve Supabase ayarlarını denetleyin.");return}
     GT.last=email;gBusy(false);
-    if(!r.data.session||!r.data.user){GT.step="login";GT.err="Hesap oluşturuldu. Giriş yapmadan önce e-posta adresinize gönderilen doğrulama bağlantısını açın.";gateDraw();return}
+    if(!r.data.session||!r.data.user){window.location.href="/verify-email/";return}
     AUTH=authFromUser(r.data.user);gateEnter(AUTH.role)
   }catch(e){gBusy(false);console.error("Hesap oluşturulamadı.",e);gErr("Hesap oluşturulamadı. Bağlantınızı ve Supabase ayarlarını denetleyin.")}
 }
