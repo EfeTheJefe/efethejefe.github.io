@@ -567,11 +567,11 @@ function qtyRequest(blob,targetItem){return new Promise(function(resolve,reject)
 function qtyStart(blob,targetItem,owner){var state=QTY_ESTIMATE={owner:owner,busy:true,data:null,error:""};
   return qtyRequest(blob,targetItem).then(function(data){if(QTY_ESTIMATE===state){state.data=data;state.busy=false}},function(err){if(QTY_ESTIMATE===state){state.error=(err&&err.message)||"Tahmin yapılamadı.";state.busy=false}})}
 function qtyPanel(){var s=QTY_ESTIMATE;if(!pfv||s.owner!==pfv)return"";
-  if(s.busy)return '<div class="opt" style="display:block;margin-top:8px"><b>📊 '+"Bağımsız miktar tahmini"+'</b><div class="sub">'+"Worker tahmin ediyor…"+'</div></div>';
-  if(s.error)return '<div class="opt" style="display:block;margin-top:8px"><b>📊 '+"Bağımsız miktar tahmini"+'</b><div class="sub" style="margin-top:4px;color:var(--bad)">'+esc(s.error)+'</div></div>';
+  if(s.busy)return '<div class="opt" style="display:block;margin-top:8px"><b>🧮 '+"Bağımsız nesne sayımı"+'</b><div class="sub">'+"Worker sayıyor…"+'</div></div>';
+  if(s.error)return '<div class="opt" style="display:block;margin-top:8px"><b>🧮 '+"Bağımsız nesne sayımı"+'</b><div class="sub" style="margin-top:4px;color:var(--bad)">'+esc(s.error)+'</div></div>';
   if(!s.data)return"";
   var d=s.data,q=d.predicted_quantity==null?"—":String(d.predicted_quantity),item=d.item_detected==null?"—":String(d.item_detected),confidence=d.confidence==null?"—":String(d.confidence);
-  return '<div class="opt" style="display:block;margin-top:8px"><b>📊 '+"Bağımsız miktar tahmini"+'</b><div style="margin-top:4px"><b>'+esc(q)+'</b> · '+esc(item)+'</div><div class="sub">'+"Güven"+': '+esc(confidence)+'</div>'+(d.notes?'<div class="sub" style="margin-top:4px">'+esc(String(d.notes))+'</div>':'')+'</div>'}
+  return '<div class="opt" style="display:block;margin-top:8px"><b>🧮 '+"Bağımsız nesne sayımı"+'</b><div style="margin-top:4px">'+"Görünen adet"+': <b>'+esc(q)+'</b> · '+esc(item)+'</div><div class="sub">'+"Güven"+': '+esc(confidence)+'</div>'+(d.notes?'<div class="sub" style="margin-top:4px">'+esc(String(d.notes))+'</div>':'')+'</div>'}
 
 /* --- kare yakalama: video ya da resim öğesinden JPEG + değişim imzası --- */
 function camFrame(el,max){var w=el.videoWidth||el.naturalWidth||el.width,h=el.videoHeight||el.naturalHeight||el.height;if(!w||!h)return Promise.resolve(null);
