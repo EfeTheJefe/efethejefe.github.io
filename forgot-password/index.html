@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Şifremi unuttum — Hasat Köprüsü</title>
+<style>
+:root{--bg:#f3f0e3;--card:rgba(255,255,255,.88);--tx:#1f2a1d;--mu:#6b7566;--pr:#2f7d32;--prt:#fff;--bd:#e4e0d2;--ac:#e8f3e3;--bad:#b3261e;color-scheme:light}
+:root[data-theme="dark"]{--bg:#141a13;--card:rgba(30,39,28,.9);--tx:#eef2ea;--mu:#9aa595;--pr:#6fcf73;--prt:#10200f;--bd:#2f3a2c;--ac:#26351f;--bad:#f2877c;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a13;--card:rgba(30,39,28,.9);--tx:#eef2ea;--mu:#9aa595;--pr:#6fcf73;--prt:#10200f;--bd:#2f3a2c;--ac:#26351f;--bad:#f2877c;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:linear-gradient(180deg,#bfe3f5 0%,#f3f0e3 70%,#c4dfaa 100%);overflow-x:hidden}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#0d1a2c 0%,#17261a 70%,#183315 100%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#0d1a2c 0%,#17261a 70%,#183315 100%)}}
+.landscape{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.landscape svg{position:absolute;inset:0;width:100%;height:100%;min-height:520px}
+.card{position:relative;width:min(100%,420px);padding:28px 24px 24px;border:1px solid rgba(255,255,255,.62);border-radius:22px;background:var(--card);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 18px 50px rgba(30,50,20,.2);animation:appear .55s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes appear{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.brand{text-align:center;font-size:27px;font-weight:800;letter-spacing:-.5px}
+.brand span{color:var(--pr)}
+.tagline{text-align:center;color:var(--mu);font-size:13px;margin-top:3px}
+h1{font-size:20px;text-align:center;margin:22px 0 6px}
+.intro{text-align:center;color:var(--mu);font-size:14px;line-height:1.55}
+label{display:block;margin:18px 0 5px;color:var(--mu);font-size:13px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:15px}
+input:focus{outline:2px solid color-mix(in srgb,var(--pr) 55%,transparent);outline-offset:1px}
+.hint{margin-top:8px;color:var(--mu);font-size:12px;line-height:1.5}
+.message{min-height:20px;margin-top:12px;color:var(--bad);font-size:13px;line-height:1.45}
+.button{display:block;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--pr),#47a04b);color:var(--prt);font:inherit;font-weight:700;font-size:15px;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 8px 18px rgba(47,125,50,.24)}
+.button:disabled{opacity:.65;cursor:wait}
+.back{display:block;margin-top:14px;color:var(--pr);font-size:13px;font-weight:600;text-align:center;text-decoration:underline}
+.hidden{display:none!important}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="landscape" aria-hidden="true">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+<circle cx="1170" cy="145" r="75" fill="#ffd35c" opacity=".45"/>
+<g fill="#fff" opacity=".58"><ellipse cx="230" cy="185" rx="85" ry="24"/><ellipse cx="278" cy="168" rx="55" ry="31"/><ellipse cx="1060" cy="285" rx="95" ry="26"/><ellipse cx="1114" cy="264" rx="58" ry="34"/></g>
+<path d="M-60 640C200 560 380 600 620 590S1060 520 1500 600V900H-60Z" fill="#b9dc9c"/>
+<path d="M-60 720C240 650 480 700 760 680S1220 640 1500 700V900H-60Z" fill="#8cc46a"/>
+<path d="M-60 800C260 750 560 790 860 770S1300 760 1500 790V900H-60Z" fill="#5e9e43"/>
+<g stroke="#d6a23e" stroke-width="3" opacity=".65" fill="none"><path d="M170 900Q205 830 200 765"/><path d="M230 900Q265 825 260 750"/><path d="M1250 900Q1285 825 1280 750"/><path d="M1310 900Q1345 830 1340 765"/></g>
+</svg>
+</div>
+<main class="card" aria-labelledby="title">
+  <div class="brand">🌾 Hasat <span>Köprüsü</span></div>
+  <div class="tagline">Tarladan sofraya, aracısız</div>
+  <h1 id="title">Şifrenizi sıfırlayın</h1>
+  <p class="intro">Hesabınıza bağlı e-posta adresini girin. Size şifre yenileme e-postası göndereceğiz.</p>
+  <form id="request-form">
+    <label for="email">E-posta adresi</label>
+    <input id="email" type="email" autocomplete="email" maxlength="254" autocapitalize="none" spellcheck="false" required>
+    <p class="message" id="request-message" role="alert" aria-live="polite"></p>
+    <button class="button" id="send-button" type="submit">Sıfırlama e-postası gönder</button>
+  </form>
+  <section id="code-step" hidden>
+    <p class="intro">Eğer bu e-posta kayıtlıysa, sıfırlama talimatları gönderildi. Gelen kutunuzu ve spam klasörünüzü kontrol edin.</p>
+    <p class="hint">E-postada 6 haneli kod varsa aşağıya girin. E-postada sıfırlama düğmesi varsa ona tıklayarak devam edebilirsiniz.</p>
+    <form id="code-form">
+      <label for="code">E-postadaki doğrulama kodu</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <p class="message" id="code-message" role="alert" aria-live="polite"></p>
+      <button class="button" id="verify-button" type="submit">Kodu doğrula ve devam et</button>
+    </form>
+    <button class="back" id="resend-button" type="button">E-postayı yeniden gönder</button>
+  </section>
+  <a class="back" href="/login/">Giriş sayfasına dön</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var sb=window.supabase.createClient("https://iqmiaabutcwozhewyczz.supabase.co","sb_publishable_XaXOa4So9ZffZ3FmI4INWA_p63chWC6");
+try{var look=JSON.parse(localStorage.getItem("hk_look")||"null");if(look&&(look.mode==="light"||look.mode==="dark"))document.documentElement.setAttribute("data-theme",look.mode)}catch(e){}
+var requestForm=document.getElementById("request-form"),codeForm=document.getElementById("code-form"),codeStep=document.getElementById("code-step");
+var emailInput=document.getElementById("email"),codeInput=document.getElementById("code"),requestMessage=document.getElementById("request-message"),codeMessage=document.getElementById("code-message");
+var sendButton=document.getElementById("send-button"),verifyButton=document.getElementById("verify-button"),resendButton=document.getElementById("resend-button");
+async function sendResetEmail(){
+  var email=emailInput.value.trim();
+  if(!emailInput.checkValidity()){emailInput.reportValidity();return}
+  var isResend=!codeStep.hidden,message=isResend?codeMessage:requestMessage;
+  sendButton.disabled=true;resendButton.disabled=true;requestMessage.textContent="";
+  codeMessage.textContent="";
+  try{
+    var result=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/reset-password/"});
+    if(result.error){message.textContent="E-posta gönderilemedi: "+result.error.message;return}
+    requestForm.hidden=true;codeStep.hidden=false;document.getElementById("title").textContent="E-postanızı kontrol edin";codeInput.focus();
+  }catch(error){message.textContent="Sıfırlama e-postası gönderilemedi: "+(error.message||"Supabase bağlantısını kontrol edin.")}
+  finally{sendButton.disabled=false;resendButton.disabled=false}
+}
+requestForm.addEventListener("submit",function(event){event.preventDefault();sendResetEmail()});
+resendButton.addEventListener("click",sendResetEmail);
+codeInput.addEventListener("input",function(){codeInput.value=codeInput.value.replace(/\D/g,"").slice(0,6)});
+codeForm.addEventListener("submit",async function(event){
+  event.preventDefault();var email=emailInput.value.trim(),token=codeInput.value.trim();
+  if(!/^\d{6}$/.test(token)){codeMessage.textContent="6 haneli kodu girin.";return}
+  verifyButton.disabled=true;codeMessage.textContent="";
+  try{
+    var result=await sb.auth.verifyOtp({email:email,token:token,type:"recovery"});
+    if(result.error){codeMessage.textContent="Kod doğrulanamadı: "+result.error.message;return}
+    if(!result.data.session){codeMessage.textContent="Kod doğrulandı ancak sıfırlama oturumu oluşturulamadı. E-postadaki düğmeyi kullanın veya yeni kod isteyin.";return}
+    location.replace("/reset-password/#type=recovery");
+  }catch(error){codeMessage.textContent="Kod doğrulanamadı: "+(error.message||"Supabase bağlantısını kontrol edin.")}
+  finally{verifyButton.disabled=false}
+});
+</script>
+<script src="/i18n.js"></script>
+</body>
+</html>

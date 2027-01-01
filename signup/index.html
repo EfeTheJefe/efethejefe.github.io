@@ -194,7 +194,7 @@ function gateDraw(){
   h+=pwf("gpw","Şifre",isNew?"new-password":"current-password");
   if(isNew)h+='<div class="sub" style="text-align:left;font-size:12px;margin-top:3px">En az 6 karakter; en az bir küçük ve bir büyük harf.</div>'+pwf("gpw2","Şifre (tekrar)","new-password");
   h+='<div class="gerr" id="gerr" role="alert">'+esc(GT.err)+'</div><button class="btn big" id="gbtn" onclick="'+(isNew?'gNew()':'gLogin()')+'">'+(isNew?"Hesap oluştur ve gir":'🔑 Oturum aç')+'</button>';
-  if(!isNew)h+='<div style="text-align:center;margin-top:8px"><button class="glink" onclick="GT.step=\'forgot\';GT.err=\'\';gateDraw()">Şifremi unuttum</button></div>';
+  if(!isNew)h+='<div style="text-align:center;margin-top:8px"><a class="glink" href="/forgot-password/">Şifremi unuttum</a></div>';
   h+='<div class="sub" style="font-size:11px;margin-top:14px">🔒 Şifreler Supabase Auth tarafından güvenli şekilde yönetilir.</div></div>';
   g.innerHTML=h;
   var keep=GT.keep||{},ids=["gemail","gun","gfn","gln","gfarm"];ids.forEach(function(id){var e=document.getElementById(id);if(e&&keep[id])e.value=keep[id]});

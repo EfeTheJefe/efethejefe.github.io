@@ -36,6 +36,7 @@ input:focus{outline:2px solid color-mix(in srgb,var(--pr) 55%,transparent);outli
 .button:disabled{opacity:.65;cursor:wait}
 .back{display:block;margin-top:14px;color:var(--pr);font-size:13px;font-weight:600;text-align:center;text-decoration:underline}
 .hidden{display:none!important}
+[hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -60,7 +61,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:
 <form id="reset-form" class="hidden">
 <label for="new-password">Yeni şifre</label>
 <div class="pw"><input id="new-password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required><button class="toggle" type="button" aria-label="Şifreyi göster" onclick="togglePassword('new-password',this)">👁</button></div>
-<div class="hint">En az 6 karakter; en az bir küçük ve bir büyük harf.</div>
+<div class="hint">En az 6 karakter; en az bir küçük ve bir büyük harf. Güvenliğiniz için daha önce kullanmadığınız bir şifre seçin.</div>
 <label for="confirm-password">Yeni şifre (tekrar)</label>
 <div class="pw"><input id="confirm-password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required><button class="toggle" type="button" aria-label="Şifreyi göster" onclick="togglePassword('confirm-password',this)">👁</button></div>
 <div class="message" id="message" role="status" aria-live="polite"></div>
@@ -93,13 +94,15 @@ form.addEventListener("submit",async function(event){
   try{
     var result=await sb.auth.updateUser({password:password});
     if(result.error){messageEl.textContent="Şifre güncellenemedi: "+result.error.message;return}
-    if(!result.data.user){messageEl.textContent="Şifre güncellendi ancak oturum bulunamadı. Giriş sayfasından oturum açın.";return}
+    if(!result.data.user){messageEl.textContent="Şifre güncellendi ancak kullanıcı bulunamadı. Lütfen giriş yapın.";return}
+    var signedOut=await sb.auth.signOut({scope:"local"});
+    if(signedOut.error){messageEl.textContent="Şifreniz güncellendi ancak oturum kapatılamadı: "+signedOut.error.message;return}
     form.classList.add("hidden");titleEl.textContent="Şifreniz güncellendi";introEl.textContent="Yeni şifrenizle hesabınıza giriş yapabilirsiniz.";statusEl.className="message ok";statusEl.textContent="Giriş sayfasına yönlendiriliyorsunuz…";
     window.setTimeout(function(){location.replace("/login/")},1400);
   }catch(error){messageEl.textContent="Şifre güncellenemedi: "+(error.message||"Supabase bağlantısını kontrol edin.")}
   finally{if(!form.classList.contains("hidden")){submitEl.disabled=false;submitEl.textContent="Şifreyi kaydet"}}
 });
 </script>
-<<script src="/i18n.js"></script>
-/body>
+<script src="/i18n.js"></script>
+</body>
 </html>
