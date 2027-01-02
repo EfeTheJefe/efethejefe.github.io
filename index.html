@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="description" content="Hasat Köprüsü: hasattan sonra tarlada kalan ürünleri doğrudan çiftçiden alın.">
 <title>Hasat Köprüsü — Tarladan sofraya, aracısız</title>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("hk-anim")</script>
 <link rel="preload" href="/fonts/madefor-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ===== Hasat Köprüsü — tanıtım sayfası ===== */
@@ -107,6 +108,51 @@ h2{font-size:clamp(44px,7.6vw,118px)}
 .end .pill.o{background:none;color:#fff}.end .pill.o:hover{background:#fff;border-color:#fff;color:#000}
 footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:15px;border-top:1px solid #3a3a3a}
 
+/* köprü sahnesi: kamyonet sayfa kaydırıldıkça tarladan sofraya gider */
+.kopru{background:var(--gok);color:#000;padding-top:clamp(56px,7vw,116px);overflow:hidden}
+.kopru h2{max-width:11em}
+.kopru svg{display:block;width:100%;height:clamp(236px,30vw,520px);margin-top:clamp(10px,2vw,30px)}
+.dus{display:flex;align-items:flex-end;gap:clamp(10px,1.6vw,26px);margin-top:clamp(30px,4vw,64px)}
+.dus svg{display:block;width:clamp(50px,6vw,96px);height:auto;cursor:pointer;overflow:visible}
+
+/* ===== hareketler: yalnızca "hareketi azalt" kapalıyken; betik çalışmazsa her şey görünür ===== */
+.hk-anim .hero h1{animation:hkac 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hkac{from{clip-path:inset(0 0 100% 0);transform:translateY(.35em)}to{clip-path:inset(-.2em -.2em -.25em -.2em);transform:none}}
+.hk-anim .ilan{transform:translateY(60px) rotate(-5deg);opacity:0}
+.hk-anim .ilan.go{transform:none;opacity:1;transition:transform .8s cubic-bezier(.2,1.5,.4,1),opacity .25s}
+.ilan svg .havuc{transform-origin:165px 190px}
+.hk-anim .ilan.go svg .havuc{animation:hkcek 1s .45s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes hkcek{from{transform:translateY(150px)}to{transform:none}}
+.tara{opacity:0}
+.hk-anim .ilan.go svg .tara{animation:hktara 1.5s 1.5s ease-in-out}
+@keyframes hktara{0%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(196px)}99%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+.hk-anim .ilan .ok{opacity:0}.hk-anim .ilan.go .ok{opacity:1;transition:opacity .3s 3s}
+.ok::before{content:"";display:inline-block;width:.5em;height:.9em;margin:0 .65em .05em .25em;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.hk-anim .steps li{border-color:transparent;position:relative}
+.hk-anim .steps li::before,.hk-anim .steps li:last-child::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 0}
+.hk-anim .steps li::before{top:-2px}.hk-anim .steps li:last-child::after{bottom:-2px}
+.hk-anim .steps.go li::before,.hk-anim .steps.go li:last-child::after{transform:none;transition:transform .9s calc(var(--i,0)*.16s) cubic-bezier(.3,.7,.2,1)}
+.hk-anim .steps i{transform:scale(0);transform-origin:0 50%}
+.hk-anim .steps.go i{transform:none;transition:transform .5s calc(var(--i,0)*.16s + .25s) cubic-bezier(.3,1.9,.5,1)}
+.hk-anim .saat button{transform:rotateX(90deg)}
+.hk-anim .saat.go button{transform:none;transition:transform .45s calc(var(--i)*.07s + .1s) cubic-bezier(.3,1.5,.5,1),background .2s,color .2s}
+.hk-anim .saat.go button:active{transform:scale(.93);transition:transform .08s}
+.hk-anim .harmap button{opacity:0;transform:translate(-50%,-320%)}
+.hk-anim .harmap.go button{opacity:1;transform:translate(-50%,-50%);transition:transform .6s calc(var(--i)*.11s + .1s) cubic-bezier(.35,1.6,.55,1),opacity .15s calc(var(--i)*.11s + .1s)}
+.harmap button[aria-pressed="true"]{z-index:1}
+.hk-anim .harmap button[aria-pressed="true"]::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #fff;animation:hkhalka .9s ease-out both}
+@keyframes hkhalka{from{transform:scale(1);opacity:1}to{transform:scale(2.5);opacity:0}}
+.hk-anim :has(>.dus){overflow:hidden}
+.hk-anim .dus svg{transform:translateY(-420px) rotate(-120deg);opacity:0}
+.hk-anim .dus.go svg{transform:none;opacity:1;animation:hkdus 1.15s calc(var(--i)*.13s) backwards}
+@keyframes hkdus{0%{transform:translateY(-420px) rotate(-120deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}8%{opacity:1}52%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.1,.5,.5,1)}70%{transform:translateY(-46px) rotate(9deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}86%{transform:none;animation-timing-function:ease-out}93%{transform:translateY(-10px)}100%{transform:none}}
+.hk-anim .dus svg.zip{animation:hkzip .6s both!important}
+@keyframes hkzip{0%,100%{transform:none}25%{transform:scale(1.12,.8)}55%{transform:translateY(-70px) rotate(14deg)}85%{transform:scale(1.08,.9)}}
+.hk-anim .dalga{animation:hkdalga 5s linear infinite}
+@keyframes hkdalga{to{transform:translateX(-80px)}}
+.hk-anim .pill{transition:background .18s,color .18s,transform .18s}
+.hk-anim .pill:active{transform:scale(.96)}
+
 @media (max-width:1000px){.links{display:none}}
 @media (max-width:820px){
  .hrow,.how{grid-template-columns:1fr}.why ul{grid-template-columns:1fr 1fr}
@@ -139,15 +185,35 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
  <div class="stage">
   <div class="photo"><img src="/img/tarla.jpg" width="1480" height="872" alt="Ekili tarlada çalışan kırmızı traktör" fetchpriority="high"></div>
   <div class="ilan">
-   <svg viewBox="0 0 330 200" aria-hidden="true">
+   <svg viewBox="0 0 330 200" aria-hidden="true"><g class="havuc">
     <g fill="none" stroke="#1f7a35" stroke-width="9" stroke-linecap="round"><path d="M150 62C146 40 128 26 112 20"/><path d="M158 60C158 38 160 22 168 8"/><path d="M166 62C174 44 192 34 212 32"/><path d="M128 40l-16 4M134 30l-4-16M161 34l-14-10M164 26l16-8M184 42l6-16M192 40l16 8"/></g>
     <path d="M130 66C138 54 180 52 192 68C202 82 192 104 198 126C203 146 222 164 226 186C208 184 184 162 174 138C170 130 164 130 161 139C154 162 138 180 116 190C120 170 134 150 134 124C134 102 122 84 130 66Z" fill="#f26b1d"/>
     <g fill="none" stroke="#b9460b" stroke-width="4" stroke-linecap="round"><path d="M137 82h20M176 94h18M138 112h16M178 122h15M137 148h12M196 158h11"/></g>
-   </svg>
+   </g><rect class="tara" width="330" height="5" fill="#fff"/></svg>
    <div><b><span>Havuç</span><span>12 ₺/kg</span></b><p>Çatallı ve kıvrık, tadı aynı.</p><span class="ok">Fotoğraf denetlendi</span></div>
   </div>
  </div>
 </section>
+
+<section class="kopru" id="kopru"><div class="wrap"><h2>Tarladan sofraya uzanan bir köprü</h2></div>
+<svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <rect x="470" y="352" width="500" height="68" fill="#5aa6d6"/>
+ <g class="dalga" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M470 378q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0"/><path d="M440 402q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0q20 -12 40 0t40 0"/></g>
+ <path d="M0 250H490V420H0Z" fill="#14532d"/><path d="M950 250H1440V420H950Z" fill="#ffc62e"/>
+ <g stroke="#2f7d42" stroke-width="7"><path d="M0 286H490M0 322H490M0 358H490M0 394H490"/></g>
+ <g fill="#f26b1d"><path d="M60 250l12 30 12-30ZM140 250l12 30 12-30ZM220 250l12 30 12-30ZM300 250l12 30 12-30ZM380 250l12 30 12-30Z"/></g>
+ <g stroke="#14532d" stroke-width="6" stroke-linecap="round"><path d="M72 250V226M72 250L60 230M72 250L84 230M152 250V226M152 250L140 230M152 250L164 230M232 250V226M232 250L220 230M232 250L244 230M312 250V226M312 250L300 230M312 250L324 230M392 250V226M392 250L380 230M392 250L404 230"/></g>
+ <path fill-rule="evenodd" d="M480 250Q720 110 960 250V420H480ZM522 420V330a56 56 0 0 1 112 0V420ZM662 420V304a58 58 0 0 1 116 0V420ZM806 420V330a56 56 0 0 1 112 0V420Z" fill="#000"/>
+ <path d="M472 252Q720 106 968 252" fill="none" stroke="#f26b1d" stroke-width="14" stroke-linecap="round"/>
+ <g><path d="M1010 168h96v82h-96z" fill="#fff"/><path d="M996 172l62-54 62 54z" fill="#c43a1c"/><path d="M1064 204h26v46h-26z" fill="#14532d"/><path d="M1026 192h24v22h-24z" fill="#cfe6f5"/></g>
+ <g><path d="M1150 212h120l-8 14h-104z" fill="#fff"/><path d="M1168 226v24M1252 226v24" stroke="#000" stroke-width="6"/><circle cx="1196" cy="203" r="10" fill="#e5261f"/><circle cx="1215" cy="204" r="9" fill="#7fbf4d"/><circle cx="1232" cy="203" r="10" fill="#f26b1d"/></g>
+ <g id="kamyon" transform="translate(720 173)">
+  <path d="M-62 -52h66v40h-66z" fill="#c98d4e"/><path d="M-62 -38h66M-62 -24h66" stroke="#9c6630" stroke-width="4"/>
+  <g fill="#f26b1d"><circle cx="-50" cy="-58" r="10"/><circle cx="-12" cy="-58" r="10"/></g><g fill="#e5261f"><circle cx="-31" cy="-61" r="11"/></g><circle cx="-2" cy="-57" r="7" fill="#7fbf4d"/>
+  <path d="M6 -12V-62h28q6 0 9 6l11 20h6q6 0 6 6v18z" fill="#fff"/><path d="M15 -54h17l10 18h-27z" fill="#5aa6d6"/><path d="M-66 -14h134v7h-134z" fill="#000"/>
+  <g class="teker" transform="translate(-40 -7)"><circle r="13" fill="#000"/><path d="M0 -7V7M-7 0H7" stroke="#fff" stroke-width="3"/></g><g class="teker" transform="translate(40 -7)"><circle r="13" fill="#000"/><path d="M0 -7V7M-7 0H7" stroke="#fff" stroke-width="3"/></g>
+ </g>
+</svg></section>
 
 <section class="strip ciftci" id="nasil"><div class="wrap">
  <h2>Çiftçiyseniz</h2>
@@ -188,8 +254,8 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
 </section>
 
 <section class="cats" id="urunler" aria-label="Neler bulabilirsiniz?">
- <div class="s"><h3>Sebze</h3><ul><li>Domates</li><li>Havuç</li><li>Patates</li><li>Lahana</li><li>Biber</li><li>Patlıcan</li><li>Soğan</li><li>Balkabağı</li></ul></div>
- <div class="m"><h3>Meyve</h3><ul><li>Elma</li><li>Kayısı</li><li>Üzüm</li><li>Nar</li><li>Portakal</li><li>Kiraz</li><li>Armut</li><li>Karpuz</li></ul></div>
+ <div class="s"><h3>Sebze</h3><ul><li>Domates</li><li>Havuç</li><li>Patates</li><li>Lahana</li><li>Biber</li><li>Patlıcan</li><li>Soğan</li><li>Balkabağı</li></ul><div class="dus" aria-hidden="true"><svg viewBox="0 0 80 90"><path d="M40 24L24 4M40 24V0M40 24L56 4" stroke="#1f7a35" stroke-width="7" stroke-linecap="round"/><path d="M20 30q20-12 40 0L42 88h-4z" fill="#f26b1d"/><path d="M28 44h12M40 60h10" stroke="#b9460b" stroke-width="4" stroke-linecap="round"/></svg><svg viewBox="0 0 80 90"><ellipse cx="40" cy="58" rx="38" ry="32" fill="#e5261f"/><path d="M22 28l18 10 18-10M40 38V20" fill="none" stroke="#1f7a35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 80 90"><circle cx="40" cy="52" r="38" fill="#2f8f3e"/><circle cx="40" cy="54" r="28" fill="#d8f0b2"/><path d="M40 30V82M24 42q16 16 32 0" fill="none" stroke="#2f8f3e" stroke-width="4"/></svg><svg viewBox="0 0 80 90"><path d="M40 22c16 0 32 20 30 42-2 18-16 26-30 26S12 82 10 64C8 42 24 22 40 22Z" fill="#4b2468"/><path d="M22 28q18-16 36 0-8 8-18 2-10 6-18-2ZM40 18V4" fill="#1f7a35" stroke="#1f7a35" stroke-width="6" stroke-linecap="round"/></svg></div></div>
+ <div class="m"><h3>Meyve</h3><ul><li>Elma</li><li>Kayısı</li><li>Üzüm</li><li>Nar</li><li>Portakal</li><li>Kiraz</li><li>Armut</li><li>Karpuz</li></ul><div class="dus" aria-hidden="true"><svg viewBox="0 0 80 90"><path d="M40 30c10-10 36-6 36 20S56 90 46 90q-6-3-12 0C24 90 4 76 4 50S30 20 40 30Z" fill="#c9162b"/><path d="M40 28V8" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/><path d="M42 16q14-14 26-6-8 14-26 6Z" fill="#1f7a35"/></svg><svg viewBox="0 0 80 90"><circle cx="40" cy="52" r="37" fill="#ff8a00"/><path d="M40 18q12-16 28-10-8 16-28 10Z" fill="#1f7a35"/><circle cx="28" cy="44" r="3" fill="#c96a00"/><circle cx="50" cy="60" r="3" fill="#c96a00"/><circle cx="34" cy="68" r="3" fill="#c96a00"/></svg><svg viewBox="0 0 80 90"><g fill="#5b2a86"><circle cx="20" cy="34" r="14"/><circle cx="42" cy="32" r="14"/><circle cx="62" cy="36" r="14"/><circle cx="30" cy="54" r="14"/><circle cx="52" cy="54" r="14"/><circle cx="41" cy="74" r="14"/></g><path d="M42 20V4" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/></svg><svg viewBox="0 0 80 90"><path d="M40 18c12 0 14 12 18 24 6 12 16 16 16 28 0 14-16 20-34 20S6 84 6 70c0-12 10-16 16-28 4-12 6-24 18-24Z" fill="#b9c92a"/><path d="M40 18V2" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/></svg></div></div>
 </section>
 
 <section class="end"><div class="wrap">
@@ -212,6 +278,30 @@ function introGo(t){location.href="https://hasatkoprusu.com/login?t="+(t=="new"?
 (function(){var m=document.getElementById("harmap"),p=document.getElementById("harp"),i=document.getElementById("hari"),L=[["Havuç","Konya",32.5,37.9],["Domates","Antalya",30.9,37.0],["Kayısı","Malatya",38.3,38.35],["Elma","Isparta",30.55,38.0],["Patates","Niğde",34.7,38.0],["Üzüm","Manisa",27.6,38.7],["Lahana","Samsun",36.2,41.2]];
   L.forEach(function(x,k){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",x[1]);b.style.left=(x[2]-25.4)/19.6*100+"%";b.style.top=(42.4-x[3])/6.8*100+"%";
     b.onclick=function(){m.querySelectorAll("button").forEach(function(o){o.setAttribute("aria-pressed",o==b?"true":"false")});p.textContent=x[0];i.textContent=x[1]};m.appendChild(b);if(!k)b.onclick()})})();
+
+/* ===== hareketler ===== */
+(function(){var R=document.documentElement,on=R.classList.contains("hk-anim"),q=function(s){return [].slice.call(document.querySelectorAll(s))};
+  q(".steps,.dus,#harmap,#saat").forEach(function(g){var k=0;[].forEach.call(g.children,function(c){if(c.tagName!="IMG")c.style.setProperty("--i",k++)})});
+  /* kamyonet: sahnenin ekrandaki yerine göre ilerler */
+  var sc=document.getElementById("kopru"),svg=sc.querySelector("svg"),kam=document.getElementById("kamyon"),tek=q("#kamyon .teker"),son=null,bekle=false;
+  function yol(x){if(x<=480||x>=960)return[243,0];var t=(x-480)/480;return[243-280*t*(1-t),Math.atan(-280*(1-2*t)/480)*57.3]}
+  function sur(){bekle=false;var r=svg.getBoundingClientRect(),H=innerHeight;if(r.bottom<-80||r.top>H+80)return;
+    var p=(H-r.top-r.height*.45)/(H*.85);p=Math.max(0,Math.min(1,p));
+    var gen=r.width/Math.max(r.width/1440,r.height/420),x0=720-gen/2-90,x1=Math.min(720+gen/2-70,1130),x=x0+(x1-x0)*p;if(son!==null&&Math.abs(x-son)<.3)return;son=x;
+    var a=yol(x-34)[0],b=yol(x+34)[0],aci=Math.atan2(b-a,68)*57.3;kam.setAttribute("transform","translate("+x.toFixed(1)+" "+((a+b)/2).toFixed(1)+") rotate("+aci.toFixed(1)+")");
+    tek.forEach(function(w,i){w.setAttribute("transform","translate("+(i?40:-40)+" -7) rotate("+(x*4.4%360).toFixed(0)+")")})}
+  if(on){var iste=function(){if(!bekle){bekle=true;requestAnimationFrame(sur)}};addEventListener("scroll",iste,{passive:true});addEventListener("resize",iste);son=null;sur();iste()}
+  if(!on)return;
+  /* görünür olunca bir kez oynayanlar */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add("go");if(e.target.id=="harmap")tur(e.target)})},{threshold:.3});
+  q(".ilan,.steps,.saat,#harmap,.dus").forEach(function(e){io.observe(e)});
+  /* harita bir kez kendi kendine gezer; dokununca durur */
+  function tur(m){var b=[].slice.call(m.querySelectorAll("button")),out=document.getElementById("harn"),k=0,z;out.setAttribute("aria-live","off");
+    function dur(){clearInterval(z);out.setAttribute("aria-live","polite");m.removeEventListener("pointerdown",dur);m.removeEventListener("focusin",dur)}
+    m.addEventListener("pointerdown",dur);m.addEventListener("focusin",dur);z=setInterval(function(){k++;if(k>b.length){dur();return}b[k%b.length].onclick()},1100)}
+  /* ürünlere dokununca zıplarlar */
+  q(".dus svg").forEach(function(s){s.addEventListener("click",function(){s.classList.remove("zip");void s.getBoundingClientRect();s.classList.add("zip")})});
+})();
 </script>
 <script src="/i18n.js"></script>
 </body>
