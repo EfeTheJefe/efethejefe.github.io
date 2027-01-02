@@ -117,6 +117,7 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
 
 /* ===== hareketler: yalnızca "hareketi azalt" kapalıyken; betik çalışmazsa her şey görünür ===== */
 .hk-anim .hero h1{animation:hkac 1s cubic-bezier(.2,.8,.2,1) both}
+.hk-anim .hero .bek h1{animation:none;clip-path:inset(0 0 100% 0)}
 @keyframes hkac{from{clip-path:inset(0 0 100% 0);transform:translateY(.35em)}to{clip-path:inset(-.2em -.2em -.25em -.2em);transform:none}}
 .hk-anim .ilan{transform:translateY(60px) rotate(-5deg);opacity:0}
 .hk-anim .ilan.go{transform:none;opacity:1;transition:transform .8s cubic-bezier(.2,1.5,.4,1),opacity .25s}
@@ -176,7 +177,7 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
 <main>
 <section class="hero">
  <div class="wrap">
-  <h1>Tarladan sofraya, aracısız</h1>
+  <div class="bas"><h1>Tarladan sofraya, aracısız</h1></div>
   <div class="hrow">
    <p class="lead">Hasattan sonra tarlada kalan, şekli ya da boyu standart dışı ama taptaze ürünleri doğrudan çiftçiden alın. Çiftçi emeğinin karşılığını alır, ürün çöpe gitmez, siz taze ürüne uygun fiyata ulaşırsınız.</p>
    <div class="icta"><button class="pill lg" onclick="introGo('new')">Hesap oluştur</button><button class="pill lg o" onclick="introGo('login')">Oturum aç</button></div>
@@ -292,13 +293,17 @@ function introGo(t){location.href="https://hasatkoprusu.com/login?t="+(t=="new"?
     tek.forEach(function(w,i){w.setAttribute("transform","translate("+(i?40:-40)+" -7) rotate("+(x*4.4%360).toFixed(0)+")")})}
   if(on){var iste=function(){if(!bekle){bekle=true;requestAnimationFrame(sur)}};addEventListener("scroll",iste,{passive:true});addEventListener("resize",iste);son=null;sur();iste()}
   if(!on)return;
-  /* görünür olunca bir kez oynayanlar */
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add("go");if(e.target.id=="harmap")tur(e.target)})},{threshold:.3});
-  q(".ilan,.steps,.saat,#harmap,.dus").forEach(function(e){io.observe(e)});
-  /* harita bir kez kendi kendine gezer; dokununca durur */
-  function tur(m){var b=[].slice.call(m.querySelectorAll("button")),out=document.getElementById("harn"),k=0,z;out.setAttribute("aria-live","off");
-    function dur(){clearInterval(z);out.setAttribute("aria-live","polite");m.removeEventListener("pointerdown",dur);m.removeEventListener("focusin",dur)}
-    m.addEventListener("pointerdown",dur);m.addEventListener("focusin",dur);z=setInterval(function(){k++;if(k>b.length){dur();return}b[k%b.length].onclick()},1100)}
+  /* ekrana her girişte yeniden oynar: tamamen çıkınca başa alınır */
+  var durdur=null,io=new IntersectionObserver(function(es){es.forEach(function(e){var t=e.target,c=t.classList;
+    if(!e.isIntersecting){if(c.contains("bas"))c.add("bek");c.remove("go");if(t.id=="harmap"&&durdur)durdur();
+      [].forEach.call(t.querySelectorAll(".zip"),function(z){z.classList.remove("zip")});return}
+    if(e.intersectionRatio<.28||c.contains("go"))return;
+    c.remove("bek");c.add("go");if(t.id=="harmap")tur(t)})},{threshold:[0,.3]});
+  q(".bas,.ilan,.steps,.saat,#harmap,.dus").forEach(function(e){io.observe(e)});
+  /* harita kendi kendine gezer; dokununca ya da ekrandan çıkınca durur */
+  function tur(m){if(durdur)durdur();var b=[].slice.call(m.querySelectorAll("button")),out=document.getElementById("harn"),k=0,z;out.setAttribute("aria-live","off");
+    function dur(){clearInterval(z);durdur=null;out.setAttribute("aria-live","polite");m.removeEventListener("pointerdown",dur);m.removeEventListener("focusin",dur)}
+    durdur=dur;m.addEventListener("pointerdown",dur);m.addEventListener("focusin",dur);z=setInterval(function(){k++;if(k>b.length){dur();return}b[k%b.length].onclick()},1100)}
   /* ürünlere dokununca zıplarlar */
   q(".dus svg").forEach(function(s){s.addEventListener("click",function(){s.classList.remove("zip");void s.getBoundingClientRect();s.classList.add("zip")})});
 })();
