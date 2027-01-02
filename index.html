@@ -57,7 +57,7 @@ h2{font-size:clamp(44px,7.6vw,118px)}
  .photo{animation:open linear both;animation-timeline:view();animation-range:entry 0% cover 48%}
  @keyframes open{from{clip-path:inset(0 var(--pad) round 28px)}to{clip-path:inset(0 0 round 0px)}}}}
 .ilan{position:absolute;left:calc(var(--pad)*1.6);bottom:clamp(28px,5vw,84px);width:min(330px,calc(100vw - var(--pad)*3.2));background:#fff;color:#000;border-radius:18px;overflow:hidden}
-.ilan svg{display:block;width:100%;height:auto;background:var(--sari)}
+.ilan svg{display:block;width:100%;height:auto;background:#4f7a3a}
 .ilan div{padding:16px 18px 18px}
 .ilan b{font-size:24px;font-weight:700;letter-spacing:-.03em;display:flex;justify-content:space-between;gap:10px}
 .ilan p{font-size:15px;line-height:1.4;margin-top:4px;color:#444}
@@ -121,13 +121,13 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
 @keyframes hkac{from{clip-path:inset(0 0 100% 0);transform:translateY(.35em)}to{clip-path:inset(-.2em -.2em -.25em -.2em);transform:none}}
 .hk-anim .ilan{transform:translateY(60px) rotate(-5deg);opacity:0}
 .hk-anim .ilan.go{transform:none;opacity:1;transition:transform .8s cubic-bezier(.2,1.5,.4,1),opacity .25s}
-.ilan svg .havuc{transform-origin:165px 190px}
-.hk-anim .ilan.go svg .havuc{animation:hkcek 1s .45s cubic-bezier(.3,1.6,.5,1) backwards}
-@keyframes hkcek{from{transform:translateY(150px)}to{transform:none}}
+.ilan svg .foto{transform-origin:165px 80px}
+.hk-anim .ilan.go svg .foto{animation:hksalla 2.2s .35s ease-in-out backwards}
+@keyframes hksalla{0%{transform:scale(1.3) rotate(-6deg)}25%{transform:scale(1.24) rotate(4.5deg)}50%{transform:scale(1.16) rotate(-2.6deg)}75%{transform:scale(1.08) rotate(1.1deg)}100%{transform:none}}
 .tara{opacity:0}
-.hk-anim .ilan.go svg .tara{animation:hktara 1.5s 1.5s ease-in-out}
+.hk-anim .ilan.go svg .tara{animation:hktara 1.5s 2.2s ease-in-out}
 @keyframes hktara{0%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translateY(196px)}99%{opacity:1;transform:translateY(0)}100%{opacity:0}}
-.hk-anim .ilan .ok{opacity:0}.hk-anim .ilan.go .ok{opacity:1;transition:opacity .3s 3s}
+.hk-anim .ilan .ok{opacity:0}.hk-anim .ilan.go .ok{opacity:1;transition:opacity .3s 3.7s}
 .ok::before{content:"";display:inline-block;width:.5em;height:.9em;margin:0 .65em .05em .25em;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(42deg)}
 .hk-anim .steps li{border-color:transparent;position:relative}
 .hk-anim .steps li::before,.hk-anim .steps li:last-child::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 0}
@@ -186,12 +186,8 @@ footer{background:#000;color:#b5b5b5;padding:26px var(--pad) calc(30px + env(saf
  <div class="stage">
   <div class="photo"><img src="/img/tarla.jpg" width="1480" height="872" alt="Ekili tarlada çalışan kırmızı traktör" fetchpriority="high"></div>
   <div class="ilan">
-   <svg viewBox="0 0 330 200" aria-hidden="true"><g class="havuc">
-    <g fill="none" stroke="#1f7a35" stroke-width="9" stroke-linecap="round"><path d="M150 62C146 40 128 26 112 20"/><path d="M158 60C158 38 160 22 168 8"/><path d="M166 62C174 44 192 34 212 32"/><path d="M128 40l-16 4M134 30l-4-16M161 34l-14-10M164 26l16-8M184 42l6-16M192 40l16 8"/></g>
-    <path d="M130 66C138 54 180 52 192 68C202 82 192 104 198 126C203 146 222 164 226 186C208 184 184 162 174 138C170 130 164 130 161 139C154 162 138 180 116 190C120 170 134 150 134 124C134 102 122 84 130 66Z" fill="#f26b1d"/>
-    <g fill="none" stroke="#b9460b" stroke-width="4" stroke-linecap="round"><path d="M137 82h20M176 94h18M138 112h16M178 122h15M137 148h12M196 158h11"/></g>
-   </g><rect class="tara" width="330" height="5" fill="#fff"/></svg>
-   <div><b><span>Havuç</span><span>12 ₺/kg</span></b><p>Çatallı ve kıvrık, tadı aynı.</p><span class="ok">Fotoğraf denetlendi</span></div>
+   <svg viewBox="0 0 330 200" aria-hidden="true"><image class="foto" href="/img/domates.jpg" width="330" height="200" preserveAspectRatio="xMidYMid slice"/><rect class="tara" width="330" height="5" fill="#fff"/></svg>
+   <div><b><span>Domates</span><span>12 ₺/kg</span></b><p>Dalında kızardı, boyları farklı.</p><span class="ok">Fotoğraf denetlendi</span></div>
   </div>
  </div>
 </section>

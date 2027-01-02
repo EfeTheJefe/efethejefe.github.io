@@ -441,6 +441,7 @@
     ["Şifre güncellenemedi:", "Could not update password:", "Passwort konnte nicht aktualisiert werden:"],
     ["E-posta gönderildiyse şifre sıfırlama bağlantısı yakında ulaşır.", "If the email was sent, the password reset link should arrive shortly.", "Falls die E-Mail gesendet wurde, sollte der Link zum Zurücksetzen des Passworts in Kürze eintreffen."],
     ["Çatallı ve kıvrık, tadı aynı.", "Forked and crooked, same taste.", "Krumm und verzweigt, gleicher Geschmack."],
+    ["Dalında kızardı, boyları farklı.", "Vine-ripened, in mixed sizes.", "Am Strauch gereift, verschieden groß."],
     ["Fotoğraf denetlendi", "Photo checked", "Foto geprüft"],
     ["Çiftçiyseniz", "If you farm", "Für Landwirte"],
     ["Alıcıysanız", "If you buy", "Für Käufer"],
